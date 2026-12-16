@@ -1,0 +1,338 @@
+---
+import { business } from '../../data/business';
+import { getLocations } from '../../i18n/data';
+import { ui } from '../../i18n/ui';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  variant?: 'full' | 'compact' | 'mini';
+  intent?: string;
+  location?: string;
+  category?: string;
+  categoryLabel?: string;
+  partner?: string;
+  partnerName?: string;
+  source?: string;
+  contextLabel?: string;
+  contextText?: string;
+  eyebrow?: string;
+  hideHeading?: boolean;
+  class?: string;
+}
+
+const {
+  locale = 'en',
+  variant = 'full',
+  intent = '',
+  location = '',
+  category = '',
+  categoryLabel = '',
+  partner = '',
+  partnerName = '',
+  source = 'general',
+  contextLabel = '',
+  contextText = '',
+  eyebrow = '',
+  hideHeading = false,
+  class: className = '',
+} = Astro.props;
+
+const t = ui[locale].lead;
+const locations = getLocations(locale);
+const uid = `lead-${source}-${category || 'all'}-${location || 'all'}-${partner || 'general'}`
+  .toLowerCase()
+  .replace(/[^a-z0-9-]/g, '');
+const isCompact = variant === 'compact';
+const isMini = variant === 'mini';
+const isBrief = isCompact || isMini;
+const intents = [
+  { value: 'buy', label: t.intentBuy },
+  { value: 'sell', label: t.intentSell },
+  { value: 'rent', label: t.intentRent },
+  { value: 'manage', label: t.intentManage },
+  { value: 'legal', label: t.intentLegal },
+  { value: 'valuation', label: t.intentValuation },
+  { value: 'build', label: t.intentBuild },
+  { value: 'other', label: t.intentOther },
+];
+---
+
+<div class:list={[isMini ? 'rounded-2xl border border-white/60 bg-[#FFFDF8] p-5 text-ink shadow-[0_28px_70px_-28px_rgba(8,46,51,0.85)] md:p-6' : isCompact ? 'rounded-2xl bg-brand-soft p-6' : 'rounded-2xl border border-ink/10 bg-white p-6 shadow-card md:p-8', className]}>
+  {!hideHeading && (
+    <>
+      <div class="eyebrow">{eyebrow || (isBrief ? t.compactTitle : t.eyebrow)}</div>
+      <h2 class:list={['mt-3 font-display font-medium leading-tight tracking-tightest text-ink', isBrief ? 'text-[1.7rem]' : 'text-[2rem] md:text-[2.3rem]']}>
+        {isBrief ? (contextLabel || t.compactText) : t.title}
+      </h2>
+      {!isBrief && <p class="mt-3 max-w-xl text-sm leading-relaxed text-ink/60">{t.text}</p>}
+      {isBrief && contextLabel && <p class="mt-2 text-sm leading-relaxed text-ink/60">{contextText || t.compactText}</p>}
+    </>
+  )}
+
+  <form
+    id={uid}
+    class:list={[hideHeading ? 'mt-0' : 'mt-5']}
+    action={`mailto:${business.leadEmail}`}
+    method="post"
+    enctype="text/plain"
+    data-lead-form
+    data-endpoint={business.leadEndpoint}
+    data-email={business.leadEmail}
+    data-locale={locale}
+    data-source={source}
+    data-partner={partner}
+    data-category={category}
+    data-location={location}
+  >
+    <div data-lead-fields class="space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class={isCompact ? 'sm:col-span-2' : ''}>
+          <label for={`${uid}-intent`} class="field-label">{t.intent}</label>
+          <select id={`${uid}-intent`} name="intent" class="field mt-1.5" required>
+            {intents.map((item) => (
+              <option value={item.value} selected={item.value === intent}>{item.label}</option>
+            ))}
+          </select>
+        </div>
+
+        {!isCompact && (
+          <div>
+            <label for={`${uid}-location`} class="field-label">{t.location}</label>
+            <select id={`${uid}-location`} name="location" class="field mt-1.5">
+              <option value="">{t.locationAny}</option>
+              {locations.map((loc) => (
+                <option value={loc.slug} selected={loc.slug === location}>{loc.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label for={`${uid}-name`} class="field-label">{t.name}</label>
+          <input id={`${uid}-name`} name="name" type="text" class="field mt-1.5" autocomplete="name" required />
+        </div>
+
+        <div>
+          <label for={`${uid}-email`} class="field-label">{t.email}</label>
+          <input id={`${uid}-email`} name="email" type="email" class="field mt-1.5" autocomplete="email" required />
+        </div>
+
+        <div class={isMini ? 'sm:col-span-2' : ''}>
+          <label for={`${uid}-phone`} class="field-label">{t.phone}</label>
+          <input id={`${uid}-phone`} name="phone" type="tel" class="field mt-1.5" autocomplete="tel" />
+        </div>
+
+        {!isMini && (
+        <div>
+          <label for={`${uid}-timeline`} class="field-label">{t.timeline}</label>
+          <select id={`${uid}-timeline`} name="timeline" class="field mt-1.5">
+            <option value="">{t.timelineAny}</option>
+            <option value="immediate">{t.timelineImmediate}</option>
+            <option value="3-6-months">{t.timeline3to6}</option>
+            <option value="6-12-months">{t.timeline6to12}</option>
+            <option value="exploring">{t.timelineExploring}</option>
+          </select>
+        </div>
+        )}
+
+        {!isMini && (
+        <div class="sm:col-span-2">
+          <label for={`${uid}-message`} class="field-label">{t.message}</label>
+          <textarea
+            id={`${uid}-message`}
+            name="message"
+            rows={isCompact ? 3 : 4}
+            class="field mt-1.5 resize-y"
+            placeholder={t.messagePlaceholder}
+          ></textarea>
+        </div>
+        )}
+
+        {!isBrief && (
+          <label class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/55 sm:col-span-2">
+            <input type="checkbox" name="consent" required class="mt-0.5 h-4 w-4 rounded border-ink/30 accent-[#0E4B52]" />
+            <span>
+              {t.consent}{' '}
+              <a href={localizePath('/privacy/', locale)} class="font-medium text-brand underline underline-offset-2">{locale === 'es' ? 'Política de privacidad' : 'Privacy policy'}</a>
+            </span>
+          </label>
+        )}
+
+<div class="hidden" aria-hidden="true">
+          <label for={`${uid}-website`}>Website</label>
+          <input id={`${uid}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+      </div>
+
+      <input type="hidden" name="language" value={locale} />
+      <input type="hidden" name="category" value={category} />
+      <input type="hidden" name="category_label" value={categoryLabel} />
+      <input type="hidden" name="partner" value={partner} />
+      <input type="hidden" name="partner_name" value={partnerName} />
+      <input type="hidden" name="hidden_location" value={location} />
+
+      <div class:list={[isMini ? 'flex flex-col items-stretch gap-3 pt-1' : 'flex flex-wrap items-center gap-4 pt-1']}>
+        <button type="submit" class:list={['btn-accent min-h-[46px]', isMini && 'w-full justify-center']}>
+          {t.submit}
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="text-xs leading-relaxed text-ink/45">{t.privacy}</p>
+      </div>
+    </div>
+
+    <div data-lead-success class="hidden rounded-2xl border border-brand/15 bg-brand-soft/70 p-6">
+      <div class="grid h-10 w-10 place-items-center rounded-full bg-brand text-white">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h3 class="mt-4 font-display text-2xl font-medium text-ink">{t.successTitle}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink/65">
+        {t.successText}
+        <a data-lead-email-link href={`mailto:${business.leadEmail}`} class="font-semibold text-brand underline underline-offset-2 break-all">{business.leadEmail}</a>
+      </p>
+      <a data-lead-mailto class="link-arrow mt-4" href="#">
+        {t.emailFallback} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </form>
+</div>
+
+<style>
+  /* Lead forms are shared across both languages and several page types. */
+</style>
+
+<script>
+  const fieldLabels: Record<string, string> = {
+    intent: 'Intent',
+    location: 'Location',
+    hidden_location: 'Location',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone / WhatsApp',
+    message: 'Message',
+    timeline: 'Timeline',
+    category: 'Category',
+    category_label: 'Category',
+    partner: 'Partner',
+    partner_name: 'Partner name',
+    language: 'Language',
+  };
+
+  const readUtm = () => {
+    const params = new URLSearchParams(window.location.search);
+    const utm: Record<string, string> = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((key) => {
+      const value = params.get(key);
+      if (value) utm[key] = value;
+    });
+    return utm;
+  };
+
+  const pushEvent = (event: Record<string, unknown>) => {
+    const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push(event);
+  };
+
+  const forms = document.querySelectorAll<HTMLFormElement>('[data-lead-form]');
+  forms.forEach((form) => {
+    // Hash params (#intent=...&category=...) preselect without creating SEO duplicate URLs.
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const params = new URLSearchParams(window.location.search);
+    hashParams.forEach((value, key) => params.set(key, value));
+    const intentSelect = form.querySelector<HTMLSelectElement>('select[name="intent"]');
+    const locationSelect = form.querySelector<HTMLSelectElement>('select[name="location"]');
+    const intentParam = params.get('intent');
+    const locationParam = params.get('location');
+    const categoryParam = params.get('category');
+    const timelineParam = params.get('timeline');
+    if (intentSelect && intentParam && [...intentSelect.options].some((o) => o.value === intentParam)) {
+      intentSelect.value = intentParam;
+    }
+    if (locationSelect && locationParam && [...locationSelect.options].some((o) => o.value === locationParam)) {
+      locationSelect.value = locationParam;
+    }
+    if (categoryParam) {
+      const categoryInput = form.querySelector<HTMLInputElement>('input[name="category"]');
+      if (categoryInput && !categoryInput.value) categoryInput.value = categoryParam;
+    }
+    const timelineSelect = form.querySelector<HTMLSelectElement>('select[name="timeline"]');
+    if (timelineSelect && timelineParam && [...timelineSelect.options].some((o) => o.value === timelineParam)) {
+      timelineSelect.value = timelineParam;
+    }
+
+    const fields = form.querySelector<HTMLElement>('[data-lead-fields]');
+    const success = form.querySelector<HTMLElement>('[data-lead-success]');
+    const successEmail = form.querySelector<HTMLAnchorElement>('[data-lead-email-link]');
+    const mailtoLink = form.querySelector<HTMLAnchorElement>('[data-lead-mailto]');
+
+    const showSuccess = (mailtoHref: string) => {
+      fields?.classList.add('hidden');
+      success?.classList.remove('hidden');
+      if (mailtoLink) mailtoLink.href = mailtoHref;
+      if (successEmail) successEmail.href = `mailto:${form.dataset.email || ''}`;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      if (String(data.get('website') || '').trim()) return;
+
+      const payload: Record<string, string> = {
+        submitted_at: new Date().toISOString(),
+        source_page: window.location.pathname,
+        source_title: document.title,
+        referrer: document.referrer || '',
+        locale: form.dataset.locale || 'en',
+        source: form.dataset.source || 'general',
+        routing: form.dataset.partner ? 'partner' : 'marketplace',
+        ...readUtm(),
+      };
+
+      data.forEach((value, key) => {
+        if (key === 'website') return;
+        payload[key] = typeof value === 'string' ? value.trim() : String(value);
+      });
+
+      if (!payload.location && payload.hidden_location) payload.location = payload.hidden_location;
+
+      const email = form.dataset.email || 'hello@samanarealestatehub.com';
+      const subject = `New lead: ${payload.intent || 'enquiry'} — ${payload.location || 'Samaná'} (${payload.locale.toUpperCase()})`;
+      const lines = Object.entries(payload)
+        .filter(([, value]) => value !== '' && value !== undefined)
+        .map(([key, value]) => `${fieldLabels[key] || key}: ${value}`);
+      const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+
+      const endpoint = form.dataset.endpoint || '';
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      if (endpoint) {
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error(`Lead endpoint responded ${response.status}`);
+          pushEvent({ event: 'lead_submit', routing: payload.routing, intent: payload.intent, location: payload.location, category: payload.category, partner: payload.partner, locale: payload.locale, source: payload.source });
+          showSuccess(mailtoHref);
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        } catch (error) {
+          console.error('Lead endpoint failed, falling back to email.', error);
+        }
+      }
+
+      // Static fallback: open the visitor's mail client with a fully formatted lead.
+      pushEvent({ event: 'lead_submit', routing: payload.routing, intent: payload.intent, location: payload.location, category: payload.category, partner: payload.partner, locale: payload.locale, source: payload.source, delivery: 'mailto_fallback' });
+      window.location.href = mailtoHref;
+      showSuccess(mailtoHref);
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  });
+</script>

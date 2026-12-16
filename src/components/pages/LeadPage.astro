@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getLocations } from '../../i18n/data';
+import { business } from '../../data/business';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const locations = getLocations(locale);
+const copy = isEs
+  ? {
+      metaTitle: 'Encuentra una agencia inmobiliaria de confianza en Samaná — servicio gratuito',
+      metaDescription: 'Cuéntanos qué necesitas y te conectamos gratis con una agencia o profesional inmobiliario local en Samaná. Compra, venta, alquiler, administración y asesoría legal.',
+      heroEyebrow: 'Servicio local gratuito',
+      heroTitleA: 'Te conectamos con la agencia',
+      heroTitleAccent: 'adecuada en Samaná',
+      heroSubtitle: 'Cuéntanos qué necesitas y nuestro equipo local te orienta hacia el profesional inmobiliario adecuado. Sin costo y sin compromiso.',
+      stepsEyebrow: 'Cómo funciona',
+      stepsTitle: 'Tres pasos sencillos, sin presión.',
+      steps: [
+        { n: '01', title: 'Cuéntanos qué necesitas', text: 'Compra, venta, alquiler, administración, asesoría legal o tasación. Indica zona, plazos y presupuesto si lo tienes.' },
+        { n: '02', title: 'Revisamos tu solicitud', text: 'Nuestro equipo local identifica agencias o profesionales que realmente atienden tu zona y tipo de operación.' },
+        { n: '03', title: 'Tú decides', text: 'Recibes orientación y contacto directo. No hay obligación de contratar ni costo por el servicio de conexión.' },
+      ],
+      trustTitle: 'Por qué usar este servicio',
+      trust: [
+        'Directorio local independiente con guías propias de Samaná.',
+        'Sin costo para compradores, vendedores e inquilinos.',
+        'Solo compartimos tus datos con profesionales relevantes para tu consulta.',
+        'Respuesta habitual en 2–3 días hábiles.',
+      ],
+      areasTitle: 'Zonas que cubrimos',
+      areaNote: 'Atendemos toda la península de Samaná.',
+      privacyNote: `Tus datos se gestionan según nuestra política de privacidad. También puedes escribirnos directamente a ${business.leadEmail}.`,
+      breadcrumb: 'Orientación gratuita',
+    }
+  : {
+      metaTitle: 'Get matched with a trusted real estate agency in Samaná — free service',
+      metaDescription: 'Tell us what you need and we will connect you free with a local real estate agency or property professional in Samaná. Buying, selling, renting, management and legal help.',
+      heroEyebrow: 'Free local matching service',
+      heroTitleA: 'Get matched with the right',
+      heroTitleAccent: 'agency in Samaná',
+      heroSubtitle: 'Tell us what you need and our local team will point you to the right real estate professional. No cost, no obligation.',
+      stepsEyebrow: 'How it works',
+      stepsTitle: 'Three simple steps, no pressure.',
+      steps: [
+        { n: '01', title: 'Tell us what you need', text: 'Buying, selling, renting, management, legal help or valuation. Share your area, timeline and budget if you have one.' },
+        { n: '02', title: 'We review your request', text: 'Our local team identifies agencies or professionals who actually serve your area and type of transaction.' },
+        { n: '03', title: 'You decide', text: 'You receive guidance and direct contact details. There is no obligation to hire and no fee for the matching service.' },
+      ],
+      trustTitle: 'Why use this service',
+      trust: [
+        'Independent local directory with our own Samaná guides.',
+        'No cost to buyers, sellers and renters.',
+        'We only share your details with professionals relevant to your enquiry.',
+        'Typical response within 2–3 business days.',
+      ],
+      areasTitle: 'Areas we cover',
+      areaNote: 'We cover the whole Samaná peninsula.',
+      privacyNote: `Your details are handled under our privacy policy. You can also email us directly at ${business.leadEmail}.`,
+      breadcrumb: 'Get matched',
+    };
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: copy.breadcrumb, url: localizePath('/get-matched/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  canonical="/get-matched/"
+  locale={locale}
+  ogImage="/images/locations/las-terrenas.jpg"
+  ogImageAlt={isEs ? 'Las Terrenas, Samaná' : 'Las Terrenas, Samaná'}
+  keywords={['real estate agency Samana', 'agencia inmobiliaria Samaná', 'find real estate agent Samana', 'get matched Samana']}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={copy.metaDescription}
+      url="/get-matched/"
+      primaryImage="/images/locations/las-terrenas.jpg"
+      about={isEs ? 'Conexión gratuita con agencias locales de Samaná' : 'Free matching with local Samaná agencies'}
+    />
+  </Fragment>
+
+  <HeroImage image="/images/locations/las-terrenas.jpg" alt="Las Terrenas, Samaná" height="sm" overlay="dark" eyebrow={copy.heroEyebrow}>
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{copy.breadcrumb}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {copy.heroTitleA}{' '}<span class="italic text-[#e6cf9f]">{copy.heroTitleAccent}</span>
+    </Fragment>
+    <Fragment slot="subtitle">{copy.heroSubtitle}</Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="eyebrow">{copy.stepsEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+          {copy.stepsTitle}
+        </h2>
+        <ol class="mt-8 space-y-6">
+          {copy.steps.map((step) => (
+            <li class="flex items-start gap-4 border-b border-ink/10 pb-6 last:border-0">
+              <span class="font-display text-3xl font-medium leading-none text-accent/70">{step.n}</span>
+              <div>
+                <h3 class="font-display text-xl font-medium tracking-tight text-ink">{step.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-ink/60">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-8 rounded-2xl bg-accent-soft p-6">
+          <div class="field-label">{copy.trustTitle}</div>
+          <ul class="mt-3 space-y-2.5">
+            {copy.trust.map((item) => (
+              <li class="flex items-start gap-2.5 text-sm leading-relaxed text-ink/70">
+                <span class="mt-0.5 text-accent-dark" aria-hidden="true">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <LeadForm locale={locale} variant="full" source="lead-page" />
+
+        <div class="mt-8 grid gap-6 rounded-2xl border border-ink/10 bg-white p-6 md:grid-cols-[auto_1fr] md:items-start">
+          <div class="field-label">{copy.areasTitle}</div>
+          <div>
+            <div class="flex flex-wrap gap-2">
+              {locations.map((loc) => (
+                <a href={localizePath(`/locations/${loc.slug}/`, locale)} class="chip">{loc.name}</a>
+              ))}
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-ink/50">{copy.areaNote} {copy.privacyNote}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

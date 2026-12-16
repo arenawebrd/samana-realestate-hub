@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPartnerListings } from '../../data/partners';
+import HeroImage from '../shared/HeroImage.astro';
+import PartnerShowcaseCard from '../shared/PartnerShowcaseCard.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import PartnerLeadForm from '../shared/PartnerLeadForm.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const examplePartner = getPartnerListings()[0];
+
+const copy = isEs
+  ? {
+      metaTitle: 'Publica tu negocio inmobiliario en Samaná — socio destacado',
+      metaDescription: 'Consigue una landing premium de socio destacado en Samaná: aparece en las páginas de tu zona y categoría, con contacto directo por WhatsApp, llamada y formulario privado. Solicita una propuesta privada.',
+      heroEyebrow: 'Para negocios locales',
+      heroTitleA: 'Destácate donde',
+      heroTitleAccent: 'buscan los compradores',
+      heroSubtitle: 'Una landing premium solo tuya — sin competencia dentro — visible en las páginas de tu zona y categoría de toda la península de Samaná.',
+      heroCtaPrimary: 'Solicitar información',
+      heroCtaSecondary: 'Ver ejemplo: FF Real Estate',
+      benefitsEyebrow: 'Qué incluye',
+      benefitsTitle: 'Una página que trabaja para ti 24/7.',
+      benefits: [
+        { title: 'Landing premium propia', text: 'Portada con tu foto real, logo, historia, especialidades, servicios, proceso, reseñas de Google, mapa, horario y FAQ bilingüe. Sin anuncios de la competencia dentro de tu página.' },
+        { title: 'Visible donde hay intención', text: 'Tu ficha aparece en la vitrina de socios y enlazada desde las páginas de tu ubicación y tu categoría, las que posicionan para búsquedas locales en Google.' },
+        { title: 'Contacto directo que convierte', text: 'Botón de WhatsApp oficial con mensaje prellenado, llamada en un toque y formulario privado cuyas consultas se enrutan directamente a tu negocio.' },
+        { title: 'Prueba social y confianza', text: 'Tu valoración y reseñas de Google destacadas, idiomas que hablas y ubicación exacta. Transparencia total: el perfil se etiqueta como socio destacado.' },
+      ],
+      exampleEyebrow: 'Ejemplo real',
+      exampleTitle: 'Así se ve un socio destacado.',
+      exampleText: 'FF Real Estate, agencia en Las Terrenas, con su landing premium, galería real y contacto directo. Tu negocio puede verse así.',
+      exampleLink: 'Ver la landing completa',
+      howEyebrow: 'Cómo funciona',
+      howTitle: 'De la solicitud al primer lead en tres pasos.',
+      steps: [
+        { n: '01', title: 'Cuéntanos de tu negocio', text: 'Completa el formulario con tus datos, zonas que cubres y servicio principal. Sin compromiso y sin publicar precios: la propuesta es privada.' },
+        { n: '02', title: 'Preparamos tu landing', text: 'Revisamos tu negocio, tomamos tu logo y fotos reales y redactamos tu página bilingüe. La apruebas antes de publicar.' },
+        { n: '03', title: 'Recibe contactos directos', text: 'Llamadas, WhatsApps y consultas del formulario llegan a ti. Tu perfil crece con el tráfico SEO de la península.' },
+      ],
+      formEyebrow: 'Empieza hoy',
+      formTitle: 'Solicita una propuesta privada.',
+      formText: 'Sin coste por preguntar y sin obligación. Respondemos en 2–3 días hábiles con los siguientes pasos.',
+      faqEyebrow: 'Preguntas frecuentes',
+      faqTitle: 'Ser socio destacado, explicado.',
+      faqs: [
+        { q: '¿Cuánto cuesta ser socio destacado?', a: 'El precio se acuerda en privado según tu servicio, zona y alcance de la landing. Llámanos o escríbenos por el formulario y te enviamos una propuesta sin compromiso. No publicamos tarifas porque cada negocio es distinto.' },
+        { q: '¿Mi página tendrá competencia?', a: 'No. A diferencia de los directorios tradicionales, tu landing no muestra a otros socios al final ni tarjetas de competidores. Toda la atención va a tu negocio.' },
+        { q: '¿Dónde aparecerá mi negocio?', a: 'En la vitrina de socios destacados y enlazado desde las páginas de tu ubicación y categoría (por ejemplo, agencias en Las Terrenas), que son las que posicionan en Google para búsquedas locales.' },
+        { q: '¿Qué necesito para empezar?', a: 'Tu logo, fotos reales del negocio o equipo, teléfono/WhatsApp de trabajo y los servicios y zonas que cubres. Nosotros redactamos y diseñamos la página en inglés y español; la revisas antes de publicar.' },
+        { q: '¿Cómo llegan los leads a mi negocio?', a: 'Por tres vías: llamada directa, WhatsApp con mensaje prellenado que cita el sitio, y el formulario privado de tu landing, cuyas consultas se enrutan a tu correo/CRM con la intención, zona y plazo del cliente.' },
+      ],
+      breadcrumb: 'Publica tu negocio',
+    }
+  : {
+      metaTitle: 'List your real estate business in Samaná — featured partner',
+      metaDescription: 'Get a premium featured partner landing in Samaná: appear on your location and category pages with direct WhatsApp, phone and private enquiry contact. Request a private proposal.',
+      heroEyebrow: 'For local businesses',
+      heroTitleA: 'Get featured where',
+      heroTitleAccent: 'buyers search',
+      heroSubtitle: 'Your own premium landing — no competitors inside it — visible across the location and category pages buyers actually search on the Samaná peninsula.',
+      heroCtaPrimary: 'Request details',
+      heroCtaSecondary: 'See example: FF Real Estate',
+      benefitsEyebrow: "What's included",
+      benefitsTitle: 'A page that works for you 24/7.',
+      benefits: [
+        { title: 'Your own premium landing', text: 'Cover with your real photo, logo, story, specialties, services, process, Google reviews, map, hours and bilingual FAQ. No competitor ads inside your page.' },
+        { title: 'Visible where intent is', text: 'Your profile appears in the partner showcase and linked from your location and category pages — the pages that rank for local searches on Google.' },
+        { title: 'Direct contact that converts', text: 'Official WhatsApp button with a prefilled message, one-tap calling and a private enquiry form whose leads are routed straight to your business.' },
+        { title: 'Social proof & trust', text: 'Your Google rating and reviews front and center, languages you speak and exact location. Full transparency: profiles are labelled as featured partners.' },
+      ],
+      exampleEyebrow: 'Real example',
+      exampleTitle: 'This is what a featured partner looks like.',
+      exampleText: 'FF Real Estate, a Las Terrenas agency, with its premium landing, real gallery and direct contact. Your business can look like this.',
+      exampleLink: 'View the full landing',
+      howEyebrow: 'How it works',
+      howTitle: 'From application to first lead in three steps.',
+      steps: [
+        { n: '01', title: 'Tell us about your business', text: 'Complete the form with your details, areas you cover and main service. No obligation and no public pricing: the proposal is private.' },
+        { n: '02', title: 'We build your landing', text: 'We review your business, use your real logo and photos and write your bilingual page. You approve it before it goes live.' },
+        { n: '03', title: 'Receive direct contact', text: 'Calls, WhatsApps and form enquiries reach you directly. Your profile grows with the peninsula-wide SEO traffic.' },
+      ],
+      formEyebrow: 'Start today',
+      formTitle: 'Request a private proposal.',
+      formText: 'No cost to ask and no obligation. We reply within 2–3 business days with the next steps.',
+      faqEyebrow: 'Frequently asked',
+      faqTitle: 'Being a featured partner, explained.',
+      faqs: [
+        { q: 'How much does it cost to become a featured partner?', a: 'Pricing is agreed privately based on your service, area and landing scope. Contact us through the form and we will send a no-obligation proposal. We do not publish rates because every business is different.' },
+        { q: 'Will my page show competitors?', a: 'No. Unlike traditional directories, your landing never shows other partners at the bottom or competitor cards. All the attention stays on your business.' },
+        { q: 'Where will my business appear?', a: 'In the featured partner showcase and linked from your location and category pages (for example, agencies in Las Terrenas), which are the pages that rank on Google for local searches.' },
+        { q: 'What do I need to get started?', a: 'Your logo, real photos of the business or team, a work phone/WhatsApp number and the services and areas you cover. We write and design the page in English and Spanish; you approve it before publishing.' },
+        { q: 'How do leads reach my business?', a: 'Through three channels: direct calls, WhatsApp with a prefilled message citing this site, and the private form on your landing, whose enquiries are routed to your email/CRM with the client intent, area and timeline.' },
+      ],
+      breadcrumb: 'List your business',
+    };
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: copy.breadcrumb, url: localizePath('/list-your-business/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  canonical="/list-your-business/"
+  locale={locale}
+  ogImage="/images/locations/las-terrenas.jpg"
+  ogImageAlt={isEs ? 'Las Terrenas, Samaná' : 'Las Terrenas, Samaná'}
+  keywords={isEs ? ['publica tu negocio inmobiliario', 'socio destacado Samaná', 'listar agencia inmobiliaria'] : ['list your real estate business Samana', 'featured partner Samana', 'real estate advertising Samana']}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <FAQPageJsonLd faqs={copy.faqs} />
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={copy.metaDescription}
+      url="/list-your-business/"
+      primaryImage="/images/locations/las-terrenas.jpg"
+      about={isEs ? 'Programa de socios destacados en Samaná' : 'Featured partner programme in Samaná'}
+    />
+  </Fragment>
+
+  <HeroImage image="/images/locations/las-terrenas.jpg" alt={isEs ? 'Las Terrenas, Samaná' : 'Las Terrenas, Samaná'} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{copy.breadcrumb}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {copy.heroTitleA} <span class="italic text-[#e6cf9f]">{copy.heroTitleAccent}</span>
+    </Fragment>
+    <Fragment slot="subtitle">{copy.heroSubtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#apply" class="btn-accent">{copy.heroCtaPrimary} <span aria-hidden="true">↓</span></a>
+        {examplePartner && (
+          <a href={localizePath(`/listings/${examplePartner.slug}/`, locale)} class="btn-light">{copy.heroCtaSecondary} <span aria-hidden="true">→</span></a>
+        )}
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <SectionHeading eyebrow={copy.benefitsEyebrow} title={copy.benefitsTitle} />
+    <div class="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+      {copy.benefits.map((benefit, index) => (
+        <div class="border-t border-ink/15 pt-6">
+          <div class="font-display text-2xl font-medium text-accent-dark">{String(index + 1).padStart(2, '0')}</div>
+          <h3 class="mt-3 font-display text-2xl font-medium leading-snug tracking-tight text-ink">{benefit.title}</h3>
+          <p class="mt-2.5 text-[15px] leading-relaxed text-ink/60">{benefit.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {examplePartner && (
+    <section class="border-y border-ink/10 bg-white">
+      <div class="container-x section-y">
+        <SectionHeading
+          eyebrow={copy.exampleEyebrow}
+          title={copy.exampleTitle}
+          description={copy.exampleText}
+          linkHref={localizePath(`/listings/${examplePartner.slug}/`, locale)}
+          linkLabel={copy.exampleLink}
+        />
+        <div class="mt-10 mx-auto max-w-xl">
+          <PartnerShowcaseCard listing={examplePartner} locale={locale} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="container-x section-y">
+    <SectionHeading eyebrow={copy.howEyebrow} title={copy.howTitle} />
+    <div class="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+      {copy.steps.map((step) => (
+        <div class="border-t border-ink/15 pt-6">
+          <div class="font-display text-5xl font-medium leading-none text-accent/70">{step.n}</div>
+          <h3 class="mt-6 font-display text-2xl font-medium leading-snug tracking-tight text-ink">{step.title}</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-ink/60">{step.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+          <div class="eyebrow">{copy.formEyebrow}</div>
+          <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+            {copy.formTitle}
+          </h2>
+          <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">{copy.formText}</p>
+        </div>
+        <div id="apply" class="scroll-mt-28 lg:col-span-7">
+          <PartnerLeadForm locale={locale} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FaqSection eyebrow={copy.faqEyebrow} title={copy.faqTitle} faqs={copy.faqs} />
+</BaseLayout>

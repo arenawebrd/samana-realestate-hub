@@ -8,60 +8,60 @@
     "height": 4000
   },
   "locations/santa-barbara-de-samana": {
-    "id": 39465484,
-    "url": "https://www.pexels.com/photo/stunning-bridge-to-island-in-samana-dominican-republic-39465484/",
+    "id": 39465466,
+    "url": "https://www.pexels.com/photo/scenic-view-of-samana-bay-with-lush-greenery-39465466/",
     "photographer": "Joaquin Reyes Ramos",
     "photographerUrl": "https://www.pexels.com/@joaquinrr",
-    "width": 8192,
-    "height": 6144
+    "width": 4096,
+    "height": 3072
   },
   "locations/las-terrenas": {
-    "id": 1030380,
-    "url": "https://www.pexels.com/photo/goalie-net-on-seashore-1030380/",
-    "photographer": "Jose Espinal",
-    "photographerUrl": "https://www.pexels.com/@jose-espinal-373059",
-    "width": 6000,
-    "height": 4000
+    "id": 12775378,
+    "url": "https://www.pexels.com/photo/view-of-a-palm-trees-on-the-beach-12775378/",
+    "photographer": "Ben Traveling",
+    "photographerUrl": "https://www.pexels.com/@ben-traveling-96284025",
+    "width": 2560,
+    "height": 1920
   },
   "locations/sanchez": {
-    "id": 39465484,
-    "url": "https://www.pexels.com/photo/stunning-bridge-to-island-in-samana-dominican-republic-39465484/",
+    "id": 41521184,
+    "url": "https://www.pexels.com/photo/charming-colorful-street-in-samana-dominican-republic-41521184/",
     "photographer": "Joaquin Reyes Ramos",
     "photographerUrl": "https://www.pexels.com/@joaquinrr",
-    "width": 8192,
-    "height": 6144
+    "width": 4096,
+    "height": 3072
   },
   "locations/el-valle": {
-    "id": 36916578,
-    "url": "https://www.pexels.com/photo/tropical-beach-at-sunset-with-palm-trees-36916578/",
-    "photographer": "Girish Nayyar",
-    "photographerUrl": "https://www.pexels.com/@girish-nayyar-2157016806",
-    "width": 6912,
-    "height": 5184
-  },
-  "locations/las-galeras": {
-    "id": 30243800,
-    "url": "https://www.pexels.com/photo/man-celebrating-on-dominican-beach-30243800/",
+    "id": 30160756,
+    "url": "https://www.pexels.com/photo/scenic-beach-with-rocky-cliffs-in-samana-dominican-republic-30160756/",
     "photographer": "José Manuel Ramírez Brenis",
     "photographerUrl": "https://www.pexels.com/@jose-manuel-ramirez-brenis-2148556734",
-    "width": 6016,
-    "height": 4016
+    "width": 4160,
+    "height": 2776
   },
-  "locations/el-limon": {
-    "id": 39465483,
-    "url": "https://www.pexels.com/photo/scenic-pier-leading-to-tropical-island-in-samana-39465483/",
+  "locations/las-galeras": {
+    "id": 38759853,
+    "url": "https://www.pexels.com/photo/tropical-beach-in-samana-dominican-republic-38759853/",
     "photographer": "Joaquin Reyes Ramos",
     "photographerUrl": "https://www.pexels.com/@joaquinrr",
-    "width": 8192,
-    "height": 6144
+    "width": 4096,
+    "height": 3072
+  },
+  "locations/el-limon": {
+    "id": 36999030,
+    "url": "https://www.pexels.com/photo/stunning-waterfall-in-jarabacoa-dominican-republic-36999030/",
+    "photographer": "Alberto Guzman",
+    "photographerUrl": "https://www.pexels.com/@alberto-guzman-352733377",
+    "width": 5464,
+    "height": 3070
   },
   "locations/arroyo-barril": {
-    "id": 36916578,
-    "url": "https://www.pexels.com/photo/tropical-beach-at-sunset-with-palm-trees-36916578/",
-    "photographer": "Girish Nayyar",
-    "photographerUrl": "https://www.pexels.com/@girish-nayyar-2157016806",
-    "width": 6912,
-    "height": 5184
+    "id": 16210227,
+    "url": "https://www.pexels.com/photo/footbridge-on-sea-shore-in-dominicana-16210227/",
+    "photographer": "Enfoque Samana",
+    "photographerUrl": "https://www.pexels.com/@enfoque-samana-509100705",
+    "width": 4000,
+    "height": 2250
   },
   "categories/real-estate-agency": {
     "id": 7534173,

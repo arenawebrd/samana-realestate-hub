@@ -1,48 +1,81 @@
 ---
-const steps = [
-  {
-    number: '01',
-    title: 'Search by location',
-    description: 'Browse our directory of 7 locations across Samana province. Find the area that matches your real estate goals.',
-    icon: '<path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" /><circle cx="12" cy="10" r="3" />',
-  },
-  {
-    number: '02',
-    title: 'Choose a category',
-    description: 'Select from 10 real estate service categories — agencies, agents, developers, property managers, and more.',
-    icon: '<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />',
-  },
-  {
-    number: '03',
-    title: 'Connect with professionals',
-    description: 'Browse listings, compare services, and reach out directly to the professionals that fit your needs.',
-    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
-  },
-];
+import SectionHeading from '../shared/SectionHeading.astro';
+import type { Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Cómo funciona',
+        title: 'Una forma más sencilla de encontrar al profesional adecuado.',
+        description:
+          'Tres pasos para preseleccionar servicios inmobiliarios de confianza en Samaná, sin ruido de grupos de redes sociales ni anuncios dispersos.',
+        steps: [
+          {
+            number: '01',
+            title: 'Elige tu zona',
+            description:
+              'Explora nuestras guías de las siete zonas de la provincia de Samaná. Compara accesos, servicios, tipos de propiedad y precios orientativos.',
+          },
+          {
+            number: '02',
+            title: 'Elige el servicio',
+            description:
+              'Selecciona entre diez categorías: agencias, agentes independientes, promotoras, administradores, abogados, tasadores y más.',
+          },
+          {
+            number: '03',
+            title: 'Compara y contacta',
+            description:
+              'Revisa perfiles, servicios y horarios, o cuéntanos qué necesitas para conectarte con una agencia local adecuada.',
+          },
+        ],
+      }
+    : {
+        eyebrow: 'How it works',
+        title: 'A calmer way to find the right local expert.',
+        description:
+          'Three simple steps to shortlist trusted real estate services in Samaná — without the noise of social media groups and scattered listings.',
+        steps: [
+          {
+            number: '01',
+            title: 'Choose your area',
+            description:
+              'Browse our guides to the seven locations across Samaná province. Compare access, services, property types and indicative prices to find the area that matches your plans.',
+          },
+          {
+            number: '02',
+            title: 'Pick the right service',
+            description:
+              'Select from ten real estate service categories — agencies, independent agents, developers, property managers, attorneys, appraisers and more.',
+          },
+          {
+            number: '03',
+            title: 'Compare and connect',
+            description:
+              'Review profiles, services and opening hours, or tell us what you need and we will connect you with a suitable local agency.',
+          },
+        ],
+      };
 ---
 
-<section class="container-x mt-24 md:mt-32">
-  <div class="text-center">
-    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">How it works</div>
-    <h2 class="mt-3 font-display text-3xl font-bold tracking-tightest md:text-4xl">
-      Find the right real estate professional
-    </h2>
-    <p class="mx-auto mt-3 max-w-xl text-ink/60">
-      Three simple steps to connect with trusted real estate services in Samana.
-    </p>
-  </div>
+<section class="container-x section-y">
+  <SectionHeading
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    description={copy.description}
+  />
 
-  <div class="mt-12 grid gap-8 md:grid-cols-3">
-    {steps.map((step) => (
-      <div class="relative rounded-2xl border border-ink/10 bg-white p-8 shadow-card">
-        <div class="flex items-center gap-4">
-          <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={step.icon} />
-          </div>
-          <div class="font-display text-4xl font-bold text-ink/10">{step.number}</div>
-        </div>
-        <h3 class="mt-5 font-display text-lg font-bold text-ink">{step.title}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-ink/60">{step.description}</p>
+  <div class="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-3">
+    {copy.steps.map((step) => (
+      <div class="border-t border-ink/15 pt-6">
+        <div class="font-display text-5xl font-medium leading-none text-accent/70">{step.number}</div>
+        <h3 class="mt-6 font-display text-2xl font-medium tracking-tight text-ink">{step.title}</h3>
+        <p class="mt-3 text-[15px] leading-relaxed text-ink/60">{step.description}</p>
       </div>
     ))}
   </div>

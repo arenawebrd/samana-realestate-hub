@@ -1,0 +1,25 @@
+---
+import { business } from '../../data/business';
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${business.siteUrl}/#website`,
+  name: business.name,
+  alternateName: 'Samana Real Estate Directory',
+  url: business.siteUrl,
+  description: business.description,
+  inLanguage: 'en',
+  publisher: { '@id': `${business.siteUrl}/#organization` },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${business.siteUrl}/listings/?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data)} />

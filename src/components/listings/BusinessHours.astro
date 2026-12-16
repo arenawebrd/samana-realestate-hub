@@ -1,0 +1,128 @@
+---
+import { parseWeeklyHours } from '../../lib/seo';
+import type { Locale } from '../../i18n/config';
+
+interface Props {
+  hours: string;
+  compact?: boolean;
+  locale?: Locale;
+}
+
+const { hours, compact = false, locale = 'en' } = Astro.props;
+const week = parseWeeklyHours(hours);
+// Display Monday first; the schedule data keeps the day indexes intact.
+const orderedWeek = week.length === 7 ? [...week.slice(1), week[0]] : week;
+const schedule = orderedWeek.map((day) => ({
+  day: day.dayIndex,
+  closed: day.closed,
+  ranges: day.ranges.map((range) => [range.opens, range.closes]),
+}));
+const dayNames = locale === 'es'
+  ? ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+  : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dayShortNames = locale === 'es'
+  ? ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+  : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const labels = locale === 'es'
+  ? { title: 'Horario', checking: 'Comprobando horario…', openNow: 'Abierto ahora', closedNow: 'Cerrado ahora', closedToday: 'Cerrado hoy', unavailable: 'Horario no disponible', fallback: 'Contacta al negocio para conocer su horario actual.' }
+  : { title: 'Opening hours', checking: 'Checking hours…', openNow: 'Open now', closedNow: 'Closed now', closedToday: 'Closed today', unavailable: 'Hours unavailable', fallback: 'Contact the business for current hours.' };
+---
+
+<div
+  class="business-hours"
+  data-hours-widget
+  data-schedule={JSON.stringify(schedule)}
+  data-hours={hours}
+  data-locale={locale}
+  data-labels={JSON.stringify(labels)}
+>
+  <div class="flex items-center justify-between gap-3">
+    <div class="field-label">{labels.title}</div>
+    <span
+      data-open-status
+      class="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[11px] font-semibold text-ink/60"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-ink/30" data-open-dot></span>
+      <span data-open-label>{labels.checking}</span>
+    </span>
+  </div>
+
+  {week.length > 0 ? (
+    <dl class:list={['mt-3 divide-y divide-ink/5 text-sm', compact ? 'text-[13px]' : '']}>
+      {orderedWeek.map((day) => (
+        <div
+          class="flex items-start justify-between gap-4 py-1.5"
+          data-day-row={day.dayIndex}
+        >
+          <dt class="shrink-0 text-ink/55">{compact ? dayShortNames[day.dayIndex] : dayNames[day.dayIndex]}</dt>
+          <dd class:list={['text-right font-medium', day.closed ? 'text-ink/35' : 'text-ink/80']}>
+            {day.label}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  ) : (
+    <p class="mt-3 text-sm text-ink/70">{locale === 'es' ? labels.fallback : (hours || labels.fallback)}</p>
+  )}
+</div>
+
+<script>
+  const widgets = document.querySelectorAll<HTMLElement>('[data-hours-widget]');
+
+  widgets.forEach((widget) => {
+    const schedule = JSON.parse(widget.dataset.schedule || '[]') as Array<{
+      day: number;
+      closed: boolean;
+      ranges: Array<[string, string]>;
+    }>;
+    const labels = JSON.parse(widget.dataset.labels || '{}') as Record<string, string>;
+    const status = widget.querySelector<HTMLElement>('[data-open-status]');
+    const label = widget.querySelector<HTMLElement>('[data-open-label]');
+    const dot = widget.querySelector<HTMLElement>('[data-open-dot]');
+
+    const nowInSamana = new Date(
+      new Date().toLocaleString('en-US', { timeZone: 'America/Santo_Domingo' }),
+    );
+    const day = nowInSamana.getDay();
+    const minutes = nowInSamana.getHours() * 60 + nowInSamana.getMinutes();
+    const today = schedule.find((entry) => entry.day === day);
+
+    widget.querySelectorAll<HTMLElement>('[data-day-row]').forEach((row) => {
+      if (Number(row.dataset.dayRow) === day) {
+        row.classList.add('rounded-lg', 'bg-accent-soft', 'px-2', '-mx-2', 'font-semibold');
+        row.querySelector('dt')?.classList.add('text-ink');
+      }
+    });
+
+    if (!today) {
+      if (label) label.textContent = labels.unavailable || 'Hours unavailable';
+      return;
+    }
+
+    if (today.closed || today.ranges.length === 0) {
+      if (label) label.textContent = labels.closedToday || 'Closed today';
+      status?.classList.remove('bg-emerald-500/10', 'text-emerald-700');
+      status?.classList.add('bg-rose-500/10', 'text-rose-700');
+      dot?.classList.remove('bg-ink/30');
+      dot?.classList.add('bg-rose-500');
+      return;
+    }
+
+    const openNow = today.ranges.some(([open, close]) => {
+      const [openH, openM] = open.split(':').map(Number);
+      const [closeH, closeM] = close.split(':').map(Number);
+      return minutes >= openH * 60 + openM && minutes <= closeH * 60 + closeM;
+    });
+
+    if (label) label.textContent = openNow ? (labels.openNow || 'Open now') : (labels.closedNow || 'Closed now');
+    if (openNow) {
+      status?.classList.add('bg-emerald-500/10', 'text-emerald-700');
+      dot?.classList.remove('bg-ink/30');
+      dot?.classList.add('bg-emerald-500');
+    } else {
+      status?.classList.add('bg-rose-500/10', 'text-rose-700');
+      dot?.classList.remove('bg-ink/30');
+      dot?.classList.add('bg-rose-500');
+    }
+  });
+</script>

@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../home/Hero.astro';
+import ServiceAreas from '../home/ServiceAreas.astro';
+import FeatureGrid from '../home/FeatureGrid.astro';
+import HowItWorks from '../home/HowItWorks.astro';
+import FinalCta from '../home/FinalCta.astro';
+import PeninsulaSection from '../home/PeninsulaSection.astro';
+import GuidesTeaser from '../home/GuidesTeaser.astro';
+import PartnerShowcase from '../home/PartnerShowcase.astro';
+import StatLedger from '../shared/StatLedger.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import { getLocations, getCategories } from '../../i18n/data';
+import { getPartnerListings } from '../../data/partners';
+import { business } from '../../data/business';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+import { ui } from '../../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const partners = getPartnerListings();
+const t = ui[locale];
+
+const copy =
+  locale === 'es'
+    ? {
+        title: 'Samana Real Estate Hub — Guía local y directorio inmobiliario en Samaná',
+        description: `Guía local independiente y directorio de agencias, agentes, promotoras y servicios inmobiliarios en ${locations.length} zonas de la provincia de Samaná, República Dominicana.`,
+        keywords: ['bienes raíces Samaná', 'inmobiliaria Las Terrenas', 'comprar propiedad Samaná', 'agencias inmobiliarias Samaná', 'administración propiedades Las Terrenas'],
+        stats: [
+          { value: String(locations.length), label: 'Zonas de la península' },
+          { value: String(categories.length), label: 'Categorías de servicio' },
+          { value: String(locations.length * categories.length), label: 'Páginas locales zona × servicio' },
+          { value: String(partners.length), label: 'Socios destacados' },
+        ],
+        introEyebrow: 'La guía independiente',
+        introTitle: 'Conocimiento local, bien organizado.',
+        introText:
+          'Reunimos guías de zona, listas prácticas para compradores y perfiles investigados en un solo lugar, para que compares proveedores y hagas mejores preguntas antes de decidir. No somos una inmobiliaria ni vendemos propiedades.',
+        introLink: 'Cómo funciona el directorio',
+        introNote: `Las valoraciones y reseñas provienen de Google y se actualizan con el directorio. Última revisión: ${business.contentUpdated}.`,
+        popularEyebrow: 'Búsquedas populares',
+        popularTitle: 'Encuentra un especialista local por servicio y zona.',
+        popularDescription: 'Los servicios que más preguntan compradores, vendedores e inversores en la provincia de Samaná.',
+        popularLink: 'Abrir el directorio completo',
+        popular: [
+          { label: 'Agencias inmobiliarias en Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+          { label: 'Agentes inmobiliarios en Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+          { label: 'Administración de propiedades en Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+          { label: 'Alquiler vacacional en Las Terrenas', path: '/locations/las-terrenas/vacation-home-rental/' },
+          { label: 'Agencias inmobiliarias en Samaná', path: '/locations/santa-barbara-de-samana/real-estate-agency/' },
+          { label: 'Abogados inmobiliarios en Samaná', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+          { label: 'Constructores en Las Terrenas', path: '/locations/las-terrenas/home-builder/' },
+          { label: 'Tasadores en Las Terrenas', path: '/locations/las-terrenas/real-estate-appraiser/' },
+        ],
+        faqEyebrow: 'Preguntas frecuentes de Samaná',
+        faqTitle: 'Preguntas que hacen los compradores antes de elegir profesional.',
+        faqDescription: 'Respuestas claras sobre zonas, elección de agencia, propiedad extranjera y cómo aparecer en el directorio.',
+        faqNote: `Última revisión ${business.contentUpdated}. La información del directorio cambia; confirma honorarios y disponibilidad directamente con cada negocio.`,
+        faqs: [
+          {
+            q: '¿Qué es Samana Real Estate Hub?',
+            a: 'Samana Real Estate Hub es una guía local independiente y directorio de agencias inmobiliarias, agentes, promotoras, administradores y proveedores de servicios para propiedades en la provincia de Samaná, República Dominicana. Publicamos guías de zona y perfiles con datos de contacto, servicios y reseñas públicas de Google.',
+          },
+          {
+            q: '¿Qué zonas de Samaná cubren?',
+            a: 'Cubrimos Santa Bárbara de Samaná, Las Terrenas, Sánchez, El Valle, Las Galeras, El Limón y Arroyo Barril. Cada zona tiene su propia guía y páginas organizadas por categoría de servicio.',
+          },
+          {
+            q: '¿Cómo elijo una agencia inmobiliaria en Samaná?',
+            a: 'Compara agencias por transacciones recientes en la zona o edificio, acuerdos de honorarios claros, atención bilingüe y disposición a trabajar con un abogado independiente. Usa nuestras guías y perfiles para preseleccionar y pide referencias y alcance por escrito.',
+          },
+          {
+            q: '¿Pueden los extranjeros comprar propiedad en República Dominicana?',
+            a: 'Sí. Los compradores extranjeros pueden poseer propiedades con título y reciben la misma protección legal que los ciudadanos. Algunas zonas protegidas costeras, fronterizas o ambientales tienen restricciones, por lo que la debida diligencia legal independiente es esencial antes de firmar.',
+          },
+          {
+            q: '¿Cómo puedo destacar mi negocio en el directorio?',
+            a: 'Las empresas pueden solicitar un perfil destacado desde la página de contacto. Revisamos la solicitud, confirmamos los datos y publicamos la ficha con contacto, servicios y ubicación. Los espacios destacados son de pago y están identificados como tales.',
+          },
+        ],
+      }
+    : {
+        title: 'Samana Real Estate Hub — Local guide and real estate directory in Samaná',
+        description: `Independent local guide and directory of real estate agencies, agents, developers and property services across ${locations.length} locations in Samaná province, Dominican Republic.`,
+        keywords: ['real estate Samana', 'Las Terrenas real estate', 'Samana Dominican Republic property', 'real estate agencies Samana', 'property management Las Terrenas'],
+        stats: [
+          { value: String(locations.length), label: 'Peninsula locations' },
+          { value: String(categories.length), label: 'Service categories' },
+          { value: String(locations.length * categories.length), label: 'Local area × service pages' },
+          { value: String(partners.length), label: 'Featured partners' },
+        ],
+        introEyebrow: 'The independent guide',
+        introTitle: 'Local knowledge, clearly organised.',
+        introText:
+          'We bring local area guides, practical buyer checklists and researched business profiles into one calm place — so you can compare providers and ask better questions before you commit. We are not a brokerage and do not sell property.',
+        introLink: 'How the directory works',
+        introNote: `Ratings and review counts are attributed to Google and refreshed with directory updates. Last reviewed ${business.contentUpdated}.`,
+        popularEyebrow: 'Popular searches',
+        popularTitle: 'Find a local specialist by service and location.',
+        popularDescription: 'The services buyers, sellers and investors ask about most often across Samaná province.',
+        popularLink: 'Open the full directory',
+        popular: [
+          { label: 'Real estate agencies in Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+          { label: 'Real estate agents in Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+          { label: 'Property management in Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+          { label: 'Vacation rentals in Las Terrenas', path: '/locations/las-terrenas/vacation-home-rental/' },
+          { label: 'Real estate agencies in Santa Barbara de Samana', path: '/locations/santa-barbara-de-samana/real-estate-agency/' },
+          { label: 'Real estate attorneys in Santa Barbara de Samana', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+          { label: 'Home builders in Las Terrenas', path: '/locations/las-terrenas/home-builder/' },
+          { label: 'Real estate appraisers in Las Terrenas', path: '/locations/las-terrenas/real-estate-appraiser/' },
+        ],
+        faqEyebrow: 'Samana real estate FAQ',
+        faqTitle: 'Questions buyers ask before choosing a local professional.',
+        faqDescription: 'Straight answers on coverage, choosing an agency, foreign ownership and getting listed.',
+        faqNote: `Last reviewed ${business.contentUpdated}. Directory information changes; confirm fees and availability directly with each business.`,
+        faqs: [
+          {
+            q: 'What is Samana Real Estate Hub?',
+            a: 'Samana Real Estate Hub is an independent local guide and directory of real estate agencies, agents, developers, property managers and property service providers across Samaná province, Dominican Republic. We publish area guides and business profiles with contact details, services, locations and public Google review data.',
+          },
+          {
+            q: 'Which locations in Samaná do you cover?',
+            a: 'We cover Santa Bárbara de Samaná, Las Terrenas, Sánchez, El Valle, Las Galeras, El Limón and Arroyo Barril. Each location has its own guide and pages organised by real estate service category.',
+          },
+          {
+            q: 'How do I choose a real estate agency in Samaná?',
+            a: 'Compare agencies by recent local transactions, experience in the specific area or building, clear fee agreements, bilingual support and willingness to work with an independent attorney. Use our guides and profiles to shortlist providers, then ask each one for references and a written scope.',
+          },
+          {
+            q: 'Can foreigners buy property in the Dominican Republic?',
+            a: 'Yes. Foreign buyers can own titled property in the Dominican Republic and receive the same legal protection as citizens. Certain protected coastal, border and environmental zones have restrictions, so independent legal due diligence is essential before signing any contract.',
+          },
+          {
+            q: 'How can I feature my business in the directory?',
+            a: 'Businesses can request a featured profile through our about page. We review the submission, confirm the business details and publish a profile with contact information, services and location. Featured placements are paid and clearly labelled as partners.',
+          },
+        ],
+      };
+
+const leadCopy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Servicio local gratuito',
+        title: 'Te conectamos con la agencia local adecuada.',
+        text: 'Cuéntanos qué necesitas y nuestro equipo local te orienta hacia el profesional inmobiliario adecuado en Samaná. Sin costo y sin compromiso.',
+        points: [t.lead.trust1, t.lead.trust2, t.lead.trust3],
+        link: 'Conoce cómo trabajamos',
+        linkHref: localizePath('/about/', locale),
+      }
+    : {
+        eyebrow: 'Free local matching service',
+        title: 'Get matched with the right local agency.',
+        text: 'Tell us what you need and our local team will point you to the right real estate professional in Samaná. No cost, no obligation.',
+        points: [t.lead.trust1, t.lead.trust2, t.lead.trust3],
+        link: 'How we work',
+        linkHref: localizePath('/about/', locale),
+      };
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonical="/"
+  locale={locale}
+  keywords={copy.keywords}
+>
+  <Fragment slot="head">
+    <FAQPageJsonLd faqs={copy.faqs} />
+    <ItemListJsonLd
+      name={locale === 'es' ? 'Agencias destacadas en Samaná' : 'Featured real estate partners in Samaná'}
+      description={locale === 'es' ? 'Socios destacados del directorio Samana Real Estate Hub.' : 'Featured partners listed in the Samana Real Estate Hub directory.'}
+      items={partners.map((listing) => ({
+        name: listing.name,
+        url: absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale)),
+      }))}
+    />
+  </Fragment>
+
+  <Hero locale={locale} />
+
+  {/* Positioning + directory ledger */}
+  <section class="border-b border-ink/10 bg-white">
+    <div class="container-x grid gap-10 py-14 md:py-16 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="eyebrow">{copy.introEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+          {copy.introTitle}
+        </h2>
+        <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-ink/60">
+          {copy.introText}
+        </p>
+        <a href={localizePath('/about/', locale)} class="link-arrow mt-5">
+          {copy.introLink} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="lg:col-span-7">
+        <StatLedger items={copy.stats} />
+        <p class="mt-4 text-xs leading-relaxed text-ink/45">{copy.introNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <ServiceAreas locale={locale} />
+  <PeninsulaSection locale={locale} />
+  <FeatureGrid locale={locale} />
+
+  {/* Lead capture band */}
+  <section class="container-x section-y">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+        <div class="eyebrow">{leadCopy.eyebrow}</div>
+        <h2 class="mt-4 max-w-lg font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.6rem]">
+          {leadCopy.title}
+        </h2>
+        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">{leadCopy.text}</p>
+        <ul class="mt-7 space-y-3">
+          {leadCopy.points.map((point) => (
+            <li class="flex items-start gap-3 border-b border-ink/10 pb-3 text-sm text-ink/70">
+              <span class="text-accent" aria-hidden="true">✓</span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+        <a href={leadCopy.linkHref} class="link-arrow mt-5">
+          {leadCopy.link} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="lg:col-span-7">
+        <LeadForm locale={locale} variant="full" source="home" hideHeading />
+      </div>
+    </div>
+  </section>
+
+  <PartnerShowcase locale={locale} />
+  <GuidesTeaser locale={locale} />
+  <HowItWorks locale={locale} />
+
+  {/* Popular local searches */}
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <div class="eyebrow">{copy.popularEyebrow}</div>
+          <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest sm:text-[2.4rem] md:text-[2.6rem]">
+            {copy.popularTitle}
+          </h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-ink/60 md:text-base">{copy.popularDescription}</p>
+        </div>
+        <a href={localizePath('/listings/', locale)} class="link-arrow shrink-0">
+          {copy.popularLink} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-x-10 border-t border-ink/15 sm:grid-cols-2">
+        {copy.popular.map((item) => (
+          <a
+            href={localizePath(item.path, locale)}
+            class="group flex items-center justify-between gap-4 border-b border-ink/10 py-4 text-[15px] font-medium text-ink/80 transition-colors hover:text-brand"
+          >
+            <span>{item.label}</span>
+            <span class="text-accent transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FaqSection
+    eyebrow={copy.faqEyebrow}
+    title={copy.faqTitle}
+    description={copy.faqDescription}
+    faqs={copy.faqs}
+    note={copy.faqNote}
+  />
+
+  <FinalCta locale={locale} />
+</BaseLayout>

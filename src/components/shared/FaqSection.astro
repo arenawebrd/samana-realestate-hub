@@ -1,0 +1,50 @@
+---
+interface Faq {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  faqs: Faq[];
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  note?: string;
+  id?: string;
+  class?: string;
+}
+
+const {
+  faqs,
+  eyebrow = 'Frequently asked',
+  title = 'Questions worth asking first',
+  description,
+  note,
+  id,
+  class: className = '',
+} = Astro.props;
+---
+
+<section id={id} class:list={['container-x section-y', className]}>
+  <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <div class="eyebrow">{eyebrow}</div>
+      <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.6rem]">
+        {title}
+      </h2>
+      {description && (
+        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">{description}</p>
+      )}
+      {note && <p class="mt-5 max-w-md text-xs leading-relaxed text-ink/45">{note}</p>}
+    </div>
+
+    <div class="faq-list">
+      {faqs.map((faq) => (
+        <details>
+          <summary>{faq.q}</summary>
+          <p>{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

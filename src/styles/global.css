@@ -1,20 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1A1A2E;
-  --color-paper: #FAFBFC;
-  --color-mist: #E8ECF1;
-  --color-brand: #1E3A5F;
-  --color-brand-ink: #0A1628;
-  --color-brand-soft: #E8F0FE;
-  --color-accent: #C9A84C;
-  --color-accent-soft: #FDF8E8;
+  /* Coastal editorial palette */
+  --color-ink: #15262e;
+  --color-ink-soft: #4a5a60;
+  --color-paper: #f3eee4;
+  --color-sand: #eae1d2;
+  --color-mist: #e7e2d8;
+  --color-white: #fffdf8;
+  --color-brand: #0e4b52;
+  --color-brand-ink: #082e33;
+  --color-brand-soft: #e3edea;
+  --color-accent: #b0884b;
+  --color-accent-dark: #8f6a32;
+  --color-accent-soft: #f3e9d8;
+  --color-sea: #2e7d7a;
   --color-emerald-400: #34d399;
   --color-emerald-500: #10b981;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --tracking-tightest: -0.035em;
-  --shadow-card: 0 1px 2px rgba(10,22,40,0.04), 0 12px 32px -12px rgba(10,22,40,0.12);
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --tracking-tightest: -0.025em;
+  --shadow-card: 0 1px 2px rgba(21, 38, 46, 0.04), 0 18px 44px -28px rgba(21, 38, 46, 0.32);
+  --shadow-soft: 0 1px 2px rgba(21, 38, 46, 0.04), 0 10px 28px -20px rgba(21, 38, 46, 0.28);
   --radius-xl2: 1.25rem;
 }
 
@@ -22,27 +29,38 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
   @apply bg-paper text-ink font-sans;
+  font-feature-settings: "ss01" 1, "cv11" 1;
 }
 
 ::selection {
-  background: #1E3A5F;
-  color: white;
+  background: #0e4b52;
+  color: #fffdf8;
+}
+
+:focus-visible {
+  outline: 2px solid #b0884b;
+  outline-offset: 3px;
 }
 
 @utility container-x {
   @apply mx-auto w-full max-w-[1280px] px-6 md:px-10;
 }
 
+@utility section-y {
+  @apply py-20 md:py-28;
+}
+
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all;
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-sm font-semibold tracking-[0.01em] transition-all duration-200;
 }
 
 @utility btn-primary {
-  @apply btn bg-ink text-paper hover:bg-brand hover:text-white;
+  @apply btn bg-brand text-white hover:bg-brand-ink;
 }
 
 @utility btn-brand {
@@ -50,15 +68,65 @@ body {
 }
 
 @utility btn-accent {
-  @apply btn bg-accent text-brand-ink hover:bg-accent/90;
+  @apply btn bg-accent text-ink hover:bg-accent-dark hover:text-white;
+}
+
+@utility btn-outline {
+  @apply btn border border-ink/20 bg-transparent text-ink hover:border-brand hover:text-brand;
+}
+
+@utility btn-light {
+  @apply btn border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white hover:text-ink;
+}
+
+/* Official WhatsApp green + white logo treatment */
+@utility btn-whatsapp {
+  @apply btn bg-[#25D366] font-bold text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.9)] hover:bg-[#128C7E] active:bg-[#075E54];
 }
 
 @utility btn-ghost {
-  @apply btn text-ink/80 hover:text-ink;
+  @apply btn px-3 text-ink/70 hover:text-ink;
 }
 
 @utility eyebrow {
-  @apply text-xs font-semibold uppercase tracking-[0.18em] text-ink/60;
+  @apply inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand;
+}
+
+@utility eyebrow-light {
+  @apply inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75;
+}
+
+.eyebrow::before,
+.eyebrow-light::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+@utility card {
+  @apply rounded-2xl border border-ink/10 bg-white;
+}
+
+@utility card-hover {
+  @apply transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card;
+}
+
+@utility field-label {
+  @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/50;
+}
+
+@utility field {
+  @apply w-full rounded-[10px] border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-brand focus:ring-2 focus:ring-brand/10;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-ink/75 transition-colors hover:border-accent/60 hover:bg-accent-soft hover:text-ink;
+}
+
+@utility link-arrow {
+  @apply inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-accent-dark;
 }
 
 @utility prose-content {
@@ -66,37 +134,108 @@ body {
 }
 
 .prose-content h2 {
-  @apply mt-14 mb-4 font-display text-3xl font-bold tracking-tightest md:text-4xl;
+  @apply mt-14 mb-4 font-display text-3xl font-medium tracking-tightest md:text-4xl;
 }
+
 .prose-content h3 {
-  @apply mt-10 mb-3 font-display text-xl font-bold tracking-tight md:text-2xl;
+  @apply mt-10 mb-3 font-display text-2xl font-medium tracking-tight;
 }
+
 .prose-content p {
-  @apply my-5 text-[1.06rem] leading-[1.75] text-ink/80;
+  @apply my-5 text-[1.04rem] leading-[1.8] text-ink/75;
 }
+
 .prose-content ul {
-  @apply my-5 list-disc space-y-2 pl-6 text-ink/80;
+  @apply my-5 list-disc space-y-2 pl-6 text-ink/75;
 }
+
 .prose-content ol {
-  @apply my-5 list-decimal space-y-2 pl-6 text-ink/80;
+  @apply my-5 list-decimal space-y-2 pl-6 text-ink/75;
 }
+
 .prose-content a {
-  @apply font-medium text-brand underline-offset-4 hover:underline;
+  @apply font-medium text-brand underline-offset-4 hover:text-accent-dark hover:underline;
 }
+
 .prose-content blockquote {
-  @apply my-8 border-l-4 border-accent/40 bg-accent-soft/60 px-6 py-4 text-ink/85;
+  @apply my-8 border-l-2 border-accent bg-accent-soft/60 px-6 py-4 font-display text-lg italic text-ink/85;
 }
+
 .prose-content strong {
   @apply font-semibold text-ink;
 }
+
 .prose-content code {
   @apply rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[0.9em];
 }
 
 @utility squiggle {
-  background-image: linear-gradient(to right, rgba(201, 168, 76, 0.5) 50%, transparent 50%);
+  background-image: linear-gradient(to right, rgba(176, 136, 75, 0.75) 50%, transparent 50%);
   background-size: 8px 2px;
   background-position: 0 100%;
   background-repeat: repeat-x;
-  padding-bottom: 2px;
+  padding-bottom: 3px;
+}
+
+/* Editorial FAQ accordion */
+.faq-list details {
+  @apply border-b border-ink/10;
+}
+
+.faq-list details:first-child {
+  @apply border-t;
+}
+
+.faq-list summary {
+  @apply flex cursor-pointer list-none items-start justify-between gap-6 py-5 font-display text-lg font-medium leading-snug text-ink transition-colors hover:text-brand md:text-xl;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: "+";
+  @apply mt-0.5 shrink-0 font-sans text-2xl font-light leading-none text-accent transition-transform duration-200;
+}
+
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-list details > p,
+.faq-list details > div {
+  @apply max-w-3xl pb-6 pr-8 text-[15px] leading-relaxed text-ink/70;
+}
+
+/* Leaflet map polish
+   Leaflet panes/controls use z-index values in the hundreds/thousands internally.
+   Confining each map to its own stacking context keeps tiles, markers, popups and
+   zoom controls below the fixed site header and mobile sticky bars while scrolling. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e7e2d8;
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.leaflet-map-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 12px 30px -12px rgba(21, 38, 46, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

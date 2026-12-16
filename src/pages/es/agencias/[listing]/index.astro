@@ -1,0 +1,11 @@
+---
+import PartnerPage from '../../../../components/pages/PartnerPage.astro';
+import { partnerListings } from '../../../../data/partners';
+
+export async function getStaticPaths() {
+  return partnerListings.map((listing) => ({ params: { listing: listing.slug } }));
+}
+
+const { listing } = Astro.params;
+---
+<PartnerPage locale="es" slug={listing as string} />

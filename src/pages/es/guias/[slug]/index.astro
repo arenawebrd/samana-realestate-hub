@@ -1,0 +1,14 @@
+---
+import GuidePage from '../../../../components/pages/GuidePage.astro';
+import { getGuides } from '../../../../data/guides';
+import { localizeGuideSlug, canonicalGuideSlug } from '../../../../i18n/config';
+
+export async function getStaticPaths() {
+  return getGuides('es').map((guide) => ({
+    params: { slug: localizeGuideSlug(guide.slug, 'es') },
+  }));
+}
+
+const { slug } = Astro.params;
+---
+<GuidePage locale="es" slug={canonicalGuideSlug(slug as string, 'es')} />

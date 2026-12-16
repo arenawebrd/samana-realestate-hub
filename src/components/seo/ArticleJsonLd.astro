@@ -1,0 +1,57 @@
+---
+import { business } from '../../data/business';
+import { absoluteUrl } from '../../lib/seo';
+
+interface Props {
+  headline: string;
+  description: string;
+  url: string;
+  image: string;
+  datePublished: string;
+  dateModified: string;
+  author?: string;
+  locale?: string;
+}
+
+const {
+  headline,
+  description,
+  url,
+  image,
+  datePublished,
+  dateModified,
+  author = business.name,
+  locale = 'en',
+} = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline,
+  description,
+  image: absoluteUrl(image),
+  datePublished,
+  dateModified,
+  inLanguage: locale,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': absoluteUrl(url),
+  },
+  author: {
+    '@type': 'Organization',
+    name: author,
+    url: business.siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: business.name,
+    url: business.siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: absoluteUrl('/logo.png'),
+    },
+  },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BreadcrumbListJsonLd from '../../components/seo/BreadcrumbListJsonLd.astro';
+import WebPageJsonLd from '../../components/seo/WebPageJsonLd.astro';
+import { business } from '../../data/business';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Privacy policy', url: '/privacy/' },
+];
+const pageTitle = 'Privacy policy — Samana Real Estate Hub';
+const pageDescription = 'How Samana Real Estate Hub handles contact emails, enquiry forms, server logs, cookies and links to third-party websites and maps.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical="/privacy/" keywords={['privacy policy', 'Samana Real Estate Hub privacy', 'data protection']}>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd name={pageTitle} description={pageDescription} url="/privacy/" about="Privacy policy for Samana Real Estate Hub" />
+  </Fragment>
+
+  <section class="container-x py-16 md:py-24">
+    <div class="mx-auto max-w-3xl">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+        <a href="/" class="transition-colors hover:text-brand">Home</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink/65">Privacy policy</span>
+      </nav>
+      <div class="mt-8 border-t border-ink/15 pt-8">
+        <div class="eyebrow">Legal</div>
+        <h1 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tightest md:text-5xl">Privacy policy</h1>
+        <p class="mt-3 text-sm text-ink/45">Last updated: {business.contentUpdated}</p>
+      </div>
+
+      <div class="prose-content mt-8">
+        <p>
+          This policy explains what information {business.name} collects when you use this website,
+          why we collect it, and the choices you have. The site has no user accounts, no newsletter
+          sign-up and no advertising trackers.
+        </p>
+
+        <h2>Who we are</h2>
+        <p>
+          {business.name} is an independent real estate directory and local guide for Samana province,
+          Dominican Republic. You can contact us at <a href={`mailto:${business.leadEmail}`}>{business.leadEmail}</a>.
+        </p>
+
+        <h2>Information we collect</h2>
+        <ul>
+          <li><strong>Information you send us.</strong> When you submit an enquiry form or email us about a listing, correction, claim or partnership, we receive the details you provide, such as your name, email address, phone number, area of interest and message.</li>
+          <li><strong>Technical information.</strong> Our hosting provider may process standard server logs such as IP address, browser type, requested URL, referrer and timestamps for security, performance and abuse prevention.</li>
+          <li><strong>Business information.</strong> Directory profiles contain business contact details and other information that is publicly available or supplied to us for publication.</li>
+        </ul>
+
+        <h2>How we use information</h2>
+        <ul>
+          <li>To reply to your enquiry or process a listing or correction request.</li>
+          <li>To route a property enquiry to a relevant local agency or partner that can respond to your request.</li>
+          <li>To keep the directory accurate, secure and available.</li>
+          <li>To understand aggregate traffic and improve the site's structure and content.</li>
+          <li>To comply with applicable legal obligations.</li>
+        </ul>
+
+        <h2>Enquiries and local partners</h2>
+        <p>
+          When you ask us to connect you with a local professional, we may share the details of your
+          enquiry (such as your name, contact details, area, type of request and message) with one or
+          more relevant local real estate agencies or partners so they can respond. We do not share
+          enquiries for unrelated purposes and we do not send marketing messages unless you ask us to.
+        </p>
+
+        <h2>Cookies and analytics</h2>
+        <p>
+          This site does not set advertising or profiling cookies. If we add privacy-friendly
+          analytics in the future, we will update this policy and avoid tools that build individual
+          advertising profiles. Some features load content or map tiles from third parties, which may
+          receive your IP address and browser information as part of the request.
+        </p>
+
+        <h2>Maps and third-party links</h2>
+        <p>
+          Location pages use OpenStreetMap map tiles, and business profiles may link to Google Maps,
+          Google reviews, business websites and social media. When you follow those links or load
+          third-party content, the relevant provider's own privacy policy applies. We do not control
+          their data practices.
+        </p>
+
+        <h2>Sharing and retention</h2>
+        <p>
+          We may share information with service providers that host the website, manage leads or
+          provide email infrastructure, strictly as needed to operate the site. We keep correspondence
+          for as long as needed to handle the request and maintain an audit trail of corrections.
+          Server logs are retained by our hosting provider according to its own retention schedule.
+        </p>
+
+        <h2>Your choices and rights</h2>
+        <p>
+          You can ask us to access, correct or delete personal information you have sent us, subject
+          to legal and operational requirements. Email <a href={`mailto:${business.leadEmail}`}>{business.leadEmail}</a> with
+          the subject “Privacy request”.
+        </p>
+
+        <h2>Children</h2>
+        <p>This site is intended for adults and is not directed at children. We do not knowingly collect personal information from children.</p>
+
+        <h2>Changes</h2>
+        <p>We may update this policy when the site or applicable rules change. The “last updated” date at the top of the page shows when it was last reviewed.</p>
+      </div>
+
+      <div class="mt-10 rounded-2xl border border-ink/10 bg-white p-6">
+        <p class="text-sm text-ink/65">
+          Questions about this policy? Email <a href={`mailto:${business.leadEmail}`} class="font-semibold text-brand hover:underline">{business.leadEmail}</a>.
+          See also our <a href="/terms/" class="font-semibold text-brand hover:underline">terms of use</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

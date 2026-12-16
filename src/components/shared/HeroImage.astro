@@ -1,82 +1,103 @@
 ---
 interface Props {
-  title: string;
+  title?: string;
   subtitle?: string;
   eyebrow?: string;
   image: string;
   alt?: string;
   height?: 'sm' | 'md' | 'lg';
   overlay?: 'dark' | 'light' | 'brand';
+  priority?: boolean;
 }
 
 const {
-  title,
+  title = '',
   subtitle,
   eyebrow,
   image,
   alt = '',
   height = 'md',
   overlay = 'dark',
+  priority = true,
 } = Astro.props;
 
 const heightClasses = {
-  sm: 'min-h-[300px] md:min-h-[400px]',
-  md: 'min-h-[400px] md:min-h-[500px]',
-  lg: 'min-h-[100vh]',
-};
-
-const overlayClasses = {
-  dark: 'bg-gradient-to-b from-black/70 via-black/40 to-black/70',
-  light: 'bg-gradient-to-b from-white/70 via-white/50 to-white/70',
-  brand: 'bg-gradient-to-b from-brand/70 via-brand/50 to-brand/70',
+  sm: 'min-h-[340px] md:min-h-[420px]',
+  md: 'min-h-[420px] md:min-h-[520px]',
+  lg: 'min-h-[88svh]',
 };
 
 const textColor = overlay === 'light' ? 'text-ink' : 'text-white';
+const mutedColor = overlay === 'light' ? 'text-ink/65' : 'text-white/75';
 ---
 
-<section class={`relative overflow-hidden ${heightClasses[height]}`}>
-  {/* Background image */}
-  <div
-    class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-    style={`background-image: url('${image}');`}
-    role="img"
-    aria-label={alt}
+<section class:list={['relative isolate overflow-hidden bg-brand-ink', heightClasses[height]]}>
+  <img
+    src={image}
+    alt={alt}
+    width="1880"
+    height="1253"
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    class="absolute inset-0 h-full w-full object-cover"
   />
-  
-  {/* Overlay */}
-  <div class={`absolute inset-0 ${overlayClasses[overlay]}`} />
-  
-  {/* Breadcrumbs - inside hero */}
-  {Astro.slots.has('breadcrumbs') && (
-    <div class="container-x absolute left-0 right-0 top-0 z-10 pt-5">
-      <nav class="flex items-center gap-1.5 text-[13px] text-white/60">
+
+  {overlay === 'dark' && (
+    <>
+      <div
+        class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,46,51,0.58)_0%,rgba(8,46,51,0.2)_38%,rgba(8,46,51,0.86)_100%)]"
+        aria-hidden="true"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-brand-ink/65 via-brand-ink/15 to-transparent"
+        aria-hidden="true"
+      />
+    </>
+  )}
+  {overlay === 'brand' && (
+    <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/90 via-brand/65 to-brand/40" aria-hidden="true" />
+  )}
+  {overlay === 'light' && (
+    <div class="absolute inset-0 bg-gradient-to-b from-white/75 via-white/60 to-white/80" aria-hidden="true" />
+  )}
+
+  <div class="container-x relative z-10 flex min-h-[inherit] flex-col pb-12 pt-28 md:pb-16 md:pt-32">
+    {Astro.slots.has('breadcrumbs') && (
+      <nav
+        class:list={[
+          'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide',
+          mutedColor,
+        ]}
+        aria-label="Breadcrumb"
+      >
         <slot name="breadcrumbs" />
       </nav>
-    </div>
-  )}
-  
-  {/* Content */}
-  <div class="container-x absolute inset-0 flex items-center justify-center py-16 md:py-24">
-    <div class="mx-auto max-w-3xl text-center">
+    )}
+
+    <div class="mt-auto max-w-3xl pt-16">
       {eyebrow && (
-        <div class={`mb-4 text-xs font-semibold uppercase tracking-[0.18em] ${overlay === 'light' ? 'text-ink/60' : 'text-white/70'}`}>
+        <div class:list={['mb-5', overlay === 'light' ? 'eyebrow' : 'eyebrow-light']}>
           {eyebrow}
         </div>
       )}
-      
-      <h1 class={`font-display text-4xl font-bold leading-[1.05] tracking-tightest md:text-6xl ${textColor}`}>
+
+      <h1
+        class:list={[
+          'font-display text-[2.6rem] font-medium leading-[1.02] tracking-tightest sm:text-5xl md:text-6xl',
+          textColor,
+        ]}
+      >
         <slot name="title">{title}</slot>
       </h1>
-      
+
       {subtitle && (
-        <p class={`mx-auto mt-4 max-w-xl text-lg ${overlay === 'light' ? 'text-ink/70' : 'text-white/80'}`}>
+        <p class:list={['mt-5 max-w-2xl text-base leading-relaxed md:text-lg', overlay === 'light' ? 'text-ink/70' : 'text-white/80']}>
           {subtitle}
         </p>
       )}
-      
-      <div class="mt-6">
-        <slot name="actions" />
-      </div>
+
+      <slot name="actions" />
     </div>
   </div>
 </section>

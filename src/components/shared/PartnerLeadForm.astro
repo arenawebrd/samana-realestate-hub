@@ -1,0 +1,228 @@
+---
+import { business } from '../../data/business';
+import { getLocations, getCategories } from '../../i18n/data';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = 'en', class: className = '' } = Astro.props;
+const isEs = locale === 'es';
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const uid = `partner-lead-${locale}`;
+
+const copy = isEs
+  ? {
+      title: 'Solicita tu landing de socio destacado',
+      text: 'Cuéntanos de tu negocio y te responderemos con los siguientes pasos y una propuesta privada. Sin compromiso.',
+      businessName: 'Nombre del negocio',
+      contactName: 'Persona de contacto',
+      email: 'Correo de trabajo',
+      phone: 'Teléfono / WhatsApp de trabajo',
+      coverage: 'Zona principal que cubres',
+      coverageAny: 'Toda la península de Samaná',
+      service: 'Servicio principal',
+      serviceOther: 'Otro servicio inmobiliario',
+      message: 'Cuéntanos sobre tu negocio',
+      messagePlaceholder: 'Servicios, zonas, equipo, idiomas, años de experiencia…',
+      consent: 'Acepto ser contactado sobre esta solicitud. Ver política de privacidad.',
+      submit: 'Solicitar información',
+      privacy: 'Solo usamos tus datos para responder a tu solicitud de socio.',
+      successTitle: 'Solicitud preparada.',
+      successText: 'Si tu correo no se abrió, escríbenos directamente a',
+      emailFallback: 'Enviar por correo',
+    }
+  : {
+      title: 'Request your featured partner landing',
+      text: 'Tell us about your business and we will reply with next steps and a private proposal. No obligation.',
+      businessName: 'Business name',
+      contactName: 'Contact person',
+      email: 'Work email',
+      phone: 'Work phone / WhatsApp',
+      coverage: 'Main area you cover',
+      coverageAny: 'Whole Samaná peninsula',
+      service: 'Main service',
+      serviceOther: 'Other real estate service',
+      message: 'Tell us about your business',
+      messagePlaceholder: 'Services, areas, team, languages, years of experience…',
+      consent: 'I agree to be contacted about this request. See the privacy policy.',
+      submit: 'Request details',
+      privacy: 'We only use your details to reply to your partner request.',
+      successTitle: 'Request ready.',
+      successText: 'If your email app did not open, email us directly at',
+      emailFallback: 'Send by email instead',
+    };
+---
+
+<div class:list={['rounded-2xl border border-ink/10 bg-white p-6 shadow-card md:p-8', className]}>
+  <form
+    id={uid}
+    action={`mailto:${business.leadEmail}`}
+    method="post"
+    enctype="text/plain"
+    data-partner-lead-form
+    data-endpoint={business.leadEndpoint}
+    data-email={business.leadEmail}
+    data-locale={locale}
+  >
+    <div data-partner-fields>
+      <h2 class="font-display text-[1.8rem] font-medium leading-tight tracking-tightest text-ink">{copy.title}</h2>
+      <p class="mt-2 text-sm leading-relaxed text-ink/60">{copy.text}</p>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for={`${uid}-business`} class="field-label">{copy.businessName}</label>
+          <input id={`${uid}-business`} name="business_name" type="text" class="field mt-1.5" autocomplete="organization" required />
+        </div>
+        <div>
+          <label for={`${uid}-contact`} class="field-label">{copy.contactName}</label>
+          <input id={`${uid}-contact`} name="name" type="text" class="field mt-1.5" autocomplete="name" required />
+        </div>
+        <div>
+          <label for={`${uid}-email`} class="field-label">{copy.email}</label>
+          <input id={`${uid}-email`} name="email" type="email" class="field mt-1.5" autocomplete="email" required />
+        </div>
+        <div>
+          <label for={`${uid}-phone`} class="field-label">{copy.phone}</label>
+          <input id={`${uid}-phone`} name="phone" type="tel" class="field mt-1.5" autocomplete="tel" />
+        </div>
+        <div>
+          <label for={`${uid}-location`} class="field-label">{copy.coverage}</label>
+          <select id={`${uid}-location`} name="location" class="field mt-1.5">
+            <option value="">{copy.coverageAny}</option>
+            {locations.map((loc) => <option value={loc.slug}>{loc.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for={`${uid}-category`} class="field-label">{copy.service}</label>
+          <select id={`${uid}-category`} name="category" class="field mt-1.5">
+            <option value="">{copy.serviceOther}</option>
+            {categories.map((cat) => <option value={cat.slug}>{cat.name}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for={`${uid}-message`} class="field-label">{copy.message}</label>
+          <textarea id={`${uid}-message`} name="message" rows="4" class="field mt-1.5 resize-y" placeholder={copy.messagePlaceholder}></textarea>
+        </div>
+        <label class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/55 sm:col-span-2">
+          <input type="checkbox" name="consent" required class="mt-0.5 h-4 w-4 rounded border-ink/30 accent-[#0E4B52]" />
+          <span>
+            {copy.consent}{' '}
+            <a href={localizePath('/privacy/', locale)} class="font-medium text-brand underline underline-offset-2">{isEs ? 'Política de privacidad' : 'Privacy policy'}</a>
+          </span>
+        </label>
+        <div class="hidden" aria-hidden="true">
+          <label for={`${uid}-website`}>Website</label>
+          <input id={`${uid}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+      </div>
+
+      <input type="hidden" name="language" value={locale} />
+      <input type="hidden" name="intent" value="partner" />
+
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn-accent min-h-[46px]">
+          {copy.submit} <span aria-hidden="true">→</span>
+        </button>
+        <p class="text-xs leading-relaxed text-ink/45">{copy.privacy}</p>
+      </div>
+    </div>
+
+    <div data-partner-success class="hidden rounded-2xl border border-brand/15 bg-brand-soft/70 p-6">
+      <div class="grid h-10 w-10 place-items-center rounded-full bg-brand text-white">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h3 class="mt-4 font-display text-2xl font-medium text-ink">{copy.successTitle}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink/65">
+        {copy.successText}{' '}
+        <a data-partner-email-link href={`mailto:${business.leadEmail}`} class="break-all font-semibold text-brand underline underline-offset-2">{business.leadEmail}</a>
+      </p>
+      <a data-partner-mailto class="link-arrow mt-4" href="#">{copy.emailFallback} <span aria-hidden="true">→</span></a>
+    </div>
+  </form>
+</div>
+
+<script>
+  const forms = document.querySelectorAll<HTMLFormElement>('[data-partner-lead-form]');
+  forms.forEach((form) => {
+    const fields = form.querySelector<HTMLElement>('[data-partner-fields]');
+    const success = form.querySelector<HTMLElement>('[data-partner-success]');
+    const mailtoLink = form.querySelector<HTMLAnchorElement>('[data-partner-mailto]');
+
+    const pushEvent = (event: Record<string, unknown>) => {
+      const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push(event);
+    };
+
+    const showSuccess = (mailtoHref: string) => {
+      fields?.classList.add('hidden');
+      success?.classList.remove('hidden');
+      if (mailtoLink) mailtoLink.href = mailtoHref;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      if (String(data.get('website') || '').trim()) return;
+
+      const payload: Record<string, string> = {
+        submitted_at: new Date().toISOString(),
+        source_page: window.location.pathname,
+        source_title: document.title,
+        referrer: document.referrer || '',
+        locale: form.dataset.locale || 'en',
+        source: 'partner-acquisition',
+        routing: 'partner_acquisition',
+        intent: 'partner',
+      };
+      data.forEach((value, key) => {
+        if (key === 'website') return;
+        payload[key] = typeof value === 'string' ? value.trim() : String(value);
+      });
+
+      const labels: Record<string, string> = {
+        business_name: 'Business name', name: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
+        location: 'Coverage area', category: 'Main service', message: 'Message', intent: 'Intent', language: 'Language',
+      };
+      const email = form.dataset.email || 'hello@samanarealestatehub.com';
+      const subject = `Partner request: ${payload.business_name || 'New business'} — ${payload.locale.toUpperCase()}`;
+      const lines = Object.entries(payload)
+        .filter(([, value]) => value !== '' && value !== undefined)
+        .map(([key, value]) => `${labels[key] || key}: ${value}`);
+      const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+
+      const endpoint = form.dataset.endpoint || '';
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      if (endpoint) {
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error(`Lead endpoint responded ${response.status}`);
+          pushEvent({ event: 'lead_submit', ...payload });
+          showSuccess(mailtoHref);
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        } catch (error) {
+          console.error('Partner lead endpoint failed, falling back to email.', error);
+        }
+      }
+
+      pushEvent({ event: 'lead_submit', ...payload, delivery: 'mailto_fallback' });
+      window.location.href = mailtoHref;
+      showSuccess(mailtoHref);
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  });
+</script>

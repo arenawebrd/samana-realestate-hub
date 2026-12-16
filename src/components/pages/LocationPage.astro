@@ -1,0 +1,624 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLocations, getLocationBySlug, getCategories } from '../../i18n/data';
+import { getPartnerListingsByLocation } from '../../data/partners';
+import { getGuides } from '../../data/guides';
+import { getLocationInsight } from '../../data/location-insights';
+import { getSources } from '../../data/sources';
+import { business } from '../../data/business';
+import HeroImage from '../shared/HeroImage.astro';
+import ListingCard from '../shared/ListingCard.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import IntentPicker from '../shared/IntentPicker.astro';
+import RelatedGuides from '../shared/RelatedGuides.astro';
+import CategoryIcon from '../shared/CategoryIcon.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import PlaceJsonLd from '../seo/PlaceJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { absoluteUrl, truncate } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  slug: string;
+}
+
+const { locale = 'en', slug } = Astro.props;
+const loc = getLocationBySlug(slug, locale);
+if (!loc) throw new Error(`Unknown location: ${slug}`);
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const locationPartners = getPartnerListingsByLocation(loc.slug);
+const nearbyLocations = loc.nearby
+  .map((item) => getLocationBySlug(item, locale))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+const categoriesWithCounts = categories.map((cat) => ({
+  ...cat,
+  count: locationPartners.filter((listing) => listing.categorySlug === cat.slug).length,
+}));
+
+const isEs = locale === 'es';
+const copy = isEs
+  ? {
+      metaTitle: `Bienes raíces en ${loc.name}, Samaná — agencias, agentes y servicios de propiedad`,
+      metaEyebrow: loc.typeEn,
+      metaSubtitle: loc.tagline,
+      localGuide: 'Guía local',
+      aboutTitle: `Sobre el mercado inmobiliario de ${loc.name}.`,
+      bestFor: 'Ideal para',
+      locationType: 'Tipo de zona',
+      locationTypeText: `${loc.typeEn} en el municipio de ${loc.municipality}, provincia de Samaná.`,
+      mapNote: locationPartners.length > 0
+        ? `El mapa muestra ${locationPartners.length} ${locationPartners.length === 1 ? 'socio destacado' : 'socios destacados'} en ${loc.name}. Datos de negocios públicos.`
+        : `Mapa del centro de ${loc.name}. Los socios destacados aparecerán aquí cuando se activen.`,
+      snapshotNeighborhoods: 'Barrios y zonas',
+      snapshotProperty: 'Tipos de propiedad',
+      snapshotPrices: 'Guía de precios orientativos',
+      snapshotPriceNote: 'Solo orientativo, basado en rangos habituales de mercado. Toda propiedad requiere tasación independiente y revisión legal.',
+      partnersEyebrow: 'Socios locales',
+      partnersTitle: `Inmobiliarias y profesionales en ${loc.name}.`,
+      partnersDesc: locationPartners.length > 0
+        ? `Compara ${locationPartners.length} ${locationPartners.length === 1 ? 'socio destacado' : 'socios destacados'} con contacto directo, servicios, horario y ubicación en ${loc.name}.`
+        : `Aún no hay socios destacados en ${loc.name}. Puedes pedir orientación gratuita o solicitar información para destacar tu negocio.`,
+      partnersLink: 'Ver agencias destacadas',
+      emptyPartner: `Tu negocio puede ser el primer socio destacado en ${loc.name}.`,
+      emptyPartnerLink: 'Solicitar información →',
+      servicesTitle: `Servicios inmobiliarios en ${loc.name}.`,
+      servicesDesc: `Explora ${categories.length} categorías de servicios inmobiliarios disponibles en ${loc.name}.`,
+      leadContext: `Recibe cotizaciones en ${loc.name}`,
+      buyerEyebrow: 'Antes de comprar',
+      buyerTitle: `Qué revisar antes de comprar en ${loc.name}.`,
+      helpEyebrow: 'Expertise local',
+      helpTitle: `Consigue ayuda profesional en ${loc.name}.`,
+      helpText: `Comprar, vender o alquilar propiedad en ${loc.name} implica revisión de título, deslindes, impuestos y a menudo pagos internacionales. Trabaja con un abogado local y un profesional inmobiliario que pueda mostrar transacciones comparables recientes.`,
+      nearby: 'Zonas cercanas',
+      otherLocations: 'Otras zonas de Samaná',
+      faqEyebrow: `Preguntas sobre ${loc.name}`,
+      faqTitle: `Preguntas inmobiliarias sobre ${loc.name}.`,
+      faqNote: `Última revisión ${business.contentUpdated}. Las condiciones cambian; confirma precios y disponibilidad con profesionales locales.`,
+      ctaEyebrow: `Publica tu negocio en ${loc.name}`,
+      ctaTitle: 'Haz que te encuentren clientes locales.',
+      ctaText: `Únete al directorio y conecta con compradores, vendedores e inversores que buscan servicios en ${loc.name} y en toda la provincia de Samaná.`,
+      ctaPrimary: 'Publica tu negocio',
+      ctaSecondary: 'o explora otras zonas →',
+    }
+  : {
+      metaTitle: `Real estate in ${loc.name}, Samana — agencies, agents and property services`,
+      metaEyebrow: loc.typeEn,
+      metaSubtitle: loc.tagline,
+      localGuide: 'Local guide',
+      aboutTitle: `About ${loc.name} real estate.`,
+      bestFor: 'Best for',
+      locationType: 'Location type',
+      locationTypeText: `${loc.typeEn} in the ${loc.municipality} municipality, Samaná province.`,
+      mapNote: locationPartners.length > 0
+        ? `Map shows ${locationPartners.length} featured ${locationPartners.length === 1 ? 'partner' : 'partners'} in ${loc.name}. Pin data from public business listings.`
+        : `Area centre map for ${loc.name}. Featured partners will appear here when activated.`,
+      snapshotNeighborhoods: 'Neighbourhoods & areas',
+      snapshotProperty: 'Property types',
+      snapshotPrices: 'Indicative price guide',
+      snapshotPriceNote: 'Guidance only, based on typical market ranges. Every property needs an independent valuation and legal review.',
+      partnersEyebrow: 'Local partners',
+      partnersTitle: `Real estate businesses in ${loc.name}.`,
+      partnersDesc: locationPartners.length > 0
+        ? `Compare ${locationPartners.length} featured ${locationPartners.length === 1 ? 'partner' : 'partners'} with direct contact details, services, hours and location in ${loc.name}.`
+        : `There are no featured partners in ${loc.name} yet. You can request free local guidance or ask about featuring your business.`,
+      partnersLink: 'View featured agencies',
+      emptyPartner: `Your business could be the first featured partner in ${loc.name}.`,
+      emptyPartnerLink: 'Request details →',
+      servicesTitle: `Real estate services in ${loc.name}.`,
+      servicesDesc: `Browse ${categories.length} categories of real estate services available in ${loc.name}.`,
+      leadContext: `Get quotes in ${loc.name}`,
+      buyerEyebrow: 'Before you buy',
+      buyerTitle: `What to check before buying in ${loc.name}.`,
+      helpEyebrow: 'Local expertise',
+      helpTitle: `Get professional help in ${loc.name}.`,
+      helpText: `Buying, selling or renting property in ${loc.name} involves title checks, surveys, tax registration and often cross-border payments. Work with a local attorney and a real estate professional who can show recent, comparable transactions in the area.`,
+      nearby: 'Nearby locations',
+      otherLocations: 'Other locations in Samaná',
+      faqEyebrow: `${loc.name} FAQ`,
+      faqTitle: `${loc.name} real estate questions.`,
+      faqNote: `Last reviewed ${business.contentUpdated}. Market conditions change; confirm current prices and availability with local professionals.`,
+      ctaEyebrow: `List your business in ${loc.name}`,
+      ctaTitle: 'Get discovered by local clients.',
+      ctaText: `Join the directory and connect with buyers, sellers and investors searching for real estate services in ${loc.name} and across Samaná province.`,
+      ctaPrimary: 'List your business',
+      ctaSecondary: 'or explore other locations →',
+    };
+
+
+const extra = isEs
+  ? {
+      heroCtaPrimary: 'Te conectamos gratis',
+      heroCtaSecondary: 'Ver socios locales',
+      tocLabel: 'En esta página',
+      toc: [
+        { label: 'Resumen', href: '#overview' },
+        { label: 'Datos locales', href: '#snapshot' },
+        { label: 'Análisis', href: '#insight' },
+        { label: 'Socios', href: '#partners' },
+        { label: 'Servicios', href: '#services' },
+        { label: 'Antes de comprar', href: '#tips' },
+        { label: 'FAQ', href: '#faq' },
+      ],
+      insightEyebrow: 'Análisis local',
+      insightTitle: `Cómo llegar y cómo se mueve el mercado en ${loc.name}.`,
+      gettingThereLabel: 'Cómo llegar',
+      marketPulseLabel: 'Pulso del mercado',
+      risksLabel: 'Riesgos a verificar',
+      sourcesLabel: 'Fuentes consultadas',
+      pickerEyebrow: 'Orientación gratuita',
+      pickerTitle: `¿Comprar, vender o gestionar en ${loc.name}?`,
+      pickerText: 'Elige una opción y te llevamos al formulario con la zona ya seleccionada. Sin datos personales todavía.',
+      guidesEyebrow: 'Guías para esta zona',
+      guidesTitle: `Lee antes de decidir en ${loc.name}.`,
+      ctaEyebrow: '¿Listo para dar el siguiente paso?',
+      ctaTitle: `Te conectamos con una agencia local en ${loc.name}.`,
+      ctaText: `Cuéntanos qué buscas y te orientamos hacia un profesional que conozca ${loc.name} y el tipo de operación que necesitas. Gratis y sin compromiso.`,
+      ctaPrimary: 'Te conectamos gratis',
+      ctaSecondary: 'o publica tu negocio →',
+    }
+  : {
+      heroCtaPrimary: 'Get matched free',
+      heroCtaSecondary: 'View local partners',
+      tocLabel: 'On this page',
+      toc: [
+        { label: 'Overview', href: '#overview' },
+        { label: 'Local snapshot', href: '#snapshot' },
+        { label: 'Analysis', href: '#insight' },
+        { label: 'Partners', href: '#partners' },
+        { label: 'Services', href: '#services' },
+        { label: 'Before you buy', href: '#tips' },
+        { label: 'FAQ', href: '#faq' },
+      ],
+      insightEyebrow: 'Local analysis',
+      insightTitle: `Getting there and how the market works in ${loc.name}.`,
+      gettingThereLabel: 'Getting there',
+      marketPulseLabel: 'Market pulse',
+      risksLabel: 'Risks to verify',
+      sourcesLabel: 'Sources consulted',
+      pickerEyebrow: 'Free local guidance',
+      pickerTitle: `Buying, selling or managing in ${loc.name}?`,
+      pickerText: 'Choose an option and we will take you to the form with the area preselected. No personal details yet.',
+      guidesEyebrow: 'Guides for this area',
+      guidesTitle: `Read before you decide in ${loc.name}.`,
+      ctaEyebrow: 'Ready for a next step?',
+      ctaTitle: `Get matched with a local agency in ${loc.name}.`,
+      ctaText: `Tell us what you need and we will point you to a professional who knows ${loc.name} and your type of transaction. Free and no obligation.`,
+      ctaPrimary: 'Get matched free',
+      ctaSecondary: 'or list your business →',
+    };
+
+const pageDescription = truncate(
+  isEs
+    ? `Explora servicios inmobiliarios en ${loc.name}, provincia de Samaná. Compara ${locationPartners.length > 0 ? `${locationPartners.length} socios destacados` : 'agencias, agentes y servicios locales'}, tipos de propiedad, barrios y consejos de compra.`
+    : `Explore real estate services in ${loc.name}, Samana province. Compare ${locationPartners.length > 0 ? `${locationPartners.length} featured partners` : 'local agencies, agents and property services'}, property types, neighbourhoods and buyer tips.`,
+  160,
+);
+
+const keywords = [
+  `${loc.name} ${isEs ? 'bienes raíces' : 'real estate'}`,
+  isEs ? `inmobiliaria ${loc.name}` : `real estate ${loc.name}`,
+  `${loc.name} property`,
+  'Samana',
+  'Dominican Republic',
+];
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Ubicaciones' : 'Locations', url: localizePath('/locations/', locale) },
+  { name: loc.name, url: localizePath(`/locations/${loc.slug}/`, locale) },
+];
+
+const mapListings = locationPartners.map((listing) => ({
+  lat: listing.lat,
+  lng: listing.lng,
+  name: listing.name,
+  url: localizePath(`/listings/${listing.slug}/`, locale),
+}));
+const profileLabel = isEs ? 'Ver perfil' : 'View profile';
+
+const helpCategories = ['real-estate-agency', 'real-estate-attorney', 'property-management', 'home-builder'];
+const locationInsight = getLocationInsight(loc.slug);
+const locationSources = locationInsight ? getSources(locationInsight.sourceIds) : [];
+const relatedGuideSlugs = getGuides(locale)
+  .filter((guide) => guide.relatedLocations.includes(loc.slug))
+  .map((guide) => guide.slug);
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={pageDescription}
+  canonical={`/locations/${loc.slug}/`}
+  locale={locale}
+  ogImage={`/images/locations/${loc.slug}.jpg`}
+  ogImageAlt={`${loc.name}, Samaná, República Dominicana`}
+  keywords={keywords}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <PlaceJsonLd location={loc} />
+    <FAQPageJsonLd faqs={loc.faqs} />
+    <ItemListJsonLd
+      name={isEs ? `Socios destacados en ${loc.name}` : `Featured real estate partners in ${loc.name}`}
+      description={isEs ? `Perfiles destacados que sirven a ${loc.name}, Samaná.` : `Featured directory profiles serving ${loc.name}, Samana.`}
+      items={locationPartners.map((listing) => ({
+        name: listing.name,
+        url: absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale)),
+      }))}
+    />
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={pageDescription}
+      url={`/locations/${loc.slug}/`}
+      primaryImage={`/images/locations/${loc.slug}.jpg`}
+      about={`${isEs ? 'Bienes raíces en' : 'Real estate in'} ${loc.name}, Samana`}
+    />
+  </Fragment>
+
+  <HeroImage
+    image={`/images/locations/${loc.slug}.jpg`}
+    alt={`${isEs ? 'Bienes raíces en' : 'Real estate in'} ${loc.name}, Samaná`}
+    height="md"
+    overlay="dark"
+    eyebrow={copy.metaEyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={localizePath('/locations/', locale)} class="transition-colors hover:text-white">{isEs ? 'Ubicaciones' : 'Locations'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{loc.name}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {isEs ? `Bienes raíces en ${loc.name}` : `Real estate in ${loc.name}`}
+    </Fragment>
+    <Fragment slot="subtitle">{copy.metaSubtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={`${localizePath('/get-matched/', locale)}#intent=buy&location=${loc.slug}`} class="btn-accent">{extra.heroCtaPrimary} <span aria-hidden="true">→</span></a>
+        <a href="#partners" class="btn-light">{extra.heroCtaSecondary} <span aria-hidden="true">↓</span></a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <div class="border-b border-ink/10 bg-white">
+    <nav aria-label={extra.tocLabel} class="container-x flex flex-wrap items-center gap-2 py-3.5">
+      <span class="mr-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">{extra.tocLabel}</span>
+      {extra.toc.map((item) => (
+        <a href={item.href} class="rounded-full border border-ink/10 bg-paper/50 px-3 py-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-brand/30 hover:bg-white hover:text-brand">{item.label}</a>
+      ))}
+    </nav>
+  </div>
+
+  <section id="overview" class="container-x section-y">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+      <div class="lg:col-span-6">
+        <div class="eyebrow">{copy.localGuide}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+          {copy.aboutTitle}
+        </h2>
+        <div class="prose-content mt-3">
+          <p>{loc.intro}</p>
+          <p>{loc.description}</p>
+        </div>
+
+        <div class="mt-8 grid gap-6 border-t border-ink/15 pt-6 sm:grid-cols-2">
+          <div>
+            <div class="field-label">{copy.bestFor}</div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/70">{loc.bestFor}</p>
+          </div>
+          <div>
+            <div class="field-label">{copy.locationType}</div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/70">{copy.locationTypeText}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-2xl border border-ink/10 bg-white p-2 shadow-soft">
+          <div
+            id="map"
+            class="leaflet-map-host h-[340px] w-full overflow-hidden rounded-xl lg:h-[460px]"
+            data-lat={loc.lat}
+            data-lng={loc.lng}
+            data-zoom={loc.zoom}
+            data-name={loc.name}
+            data-listings={JSON.stringify(mapListings)}
+            data-profile-label={profileLabel}
+          >
+          </div>
+        </div>
+        <p class="mt-3 px-1 text-xs text-ink/45">{copy.mapNote}</p>
+      </div>
+    </div>
+
+    <div id="snapshot" class="mt-16 grid gap-8 border-t border-ink/10 pt-10 md:grid-cols-3">
+      <div>
+        <h2 class="font-display text-2xl font-medium tracking-tight text-ink">{copy.snapshotNeighborhoods}</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-ink/70">
+          {loc.neighborhoods.map((area) => (
+            <li class="flex items-start gap-2.5 border-b border-ink/10 pb-2.5 last:border-0">
+              <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span>{area}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl font-medium tracking-tight text-ink">{copy.snapshotProperty}</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-ink/70">
+          {loc.propertyTypes.map((type) => (
+            <li class="flex items-start gap-2.5 border-b border-ink/10 pb-2.5 last:border-0">
+              <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span>{type}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="rounded-2xl bg-accent-soft p-6">
+        <h2 class="font-display text-2xl font-medium tracking-tight text-ink">{copy.snapshotPrices}</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          {loc.priceGuide.map((band) => (
+            <div class="flex items-start justify-between gap-4 border-b border-ink/10 pb-3 last:border-0">
+              <dt class="text-ink/65">{band.type}</dt>
+              <dd class="text-right font-semibold text-ink">{band.range}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="mt-4 text-xs leading-relaxed text-ink/50">{copy.snapshotPriceNote}</p>
+      </div>
+    </div>
+  </section>
+
+  {locationInsight && (
+    <section id="insight" class="container-x pb-16 md:pb-20">
+      <SectionHeading eyebrow={extra.insightEyebrow} title={extra.insightTitle} />
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-ink/10 bg-white p-6 md:p-7">
+          <div class="field-label">{extra.gettingThereLabel}</div>
+          <p class="mt-3 text-[15px] leading-relaxed text-ink/70">{locationInsight.gettingThere[locale]}</p>
+        </div>
+        <div class="rounded-2xl bg-accent-soft p-6 md:p-7">
+          <div class="field-label">{extra.marketPulseLabel}</div>
+          <p class="mt-3 text-[15px] leading-relaxed text-ink/75">{locationInsight.marketPulse[locale]}</p>
+        </div>
+      </div>
+      <div class="mt-6 rounded-2xl border border-accent/25 bg-white p-6 md:p-7">
+        <div class="field-label">{extra.risksLabel}</div>
+        <ul class="mt-3 grid gap-2.5 md:grid-cols-2">
+          {locationInsight.risks[locale].map((risk) => (
+            <li class="flex items-start gap-2.5 text-sm leading-relaxed text-ink/70">
+              <span class="mt-0.5 text-accent-dark" aria-hidden="true">!</span>
+              <span>{risk}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {locationSources.length > 0 && (
+        <details class="group mt-6 rounded-2xl border border-ink/10 bg-white p-6">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <span>{extra.sourcesLabel} ({locationSources.length})</span>
+            <span class="text-accent transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+          </summary>
+          <ol class="mt-4 space-y-2.5">
+            {locationSources.map((source) => (
+              <li class="text-sm text-ink/65">
+                <a href={source.url} target="_blank" rel="noopener noreferrer" class="font-medium text-ink underline-offset-4 hover:text-brand hover:underline">{source.label}</a>
+                <span class="block text-xs text-ink/45">{source.publisher} · {source.year}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </section>
+  )}
+
+  <section class="container-x pt-2 pb-16 md:pb-20">
+    <IntentPicker
+      locale={locale}
+      tone="dark"
+      extraQuery={`&location=${loc.slug}`}
+      eyebrow={extra.pickerEyebrow}
+      title={extra.pickerTitle}
+      text={extra.pickerText}
+    />
+  </section>
+
+  {/* Featured partners in location */}
+  <section id="partners" class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <SectionHeading
+        eyebrow={copy.partnersEyebrow}
+        title={copy.partnersTitle}
+        description={copy.partnersDesc}
+        linkHref={localizePath(`/listings/?location=${loc.slug}`, locale)}
+        linkLabel={copy.partnersLink}
+      />
+
+      {locationPartners.length > 0 ? (
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {locationPartners.map((listing) => <ListingCard listing={listing} locale={locale} />)}
+        </div>
+      ) : (
+        <div class="mt-10 rounded-2xl border border-dashed border-ink/20 bg-paper/60 p-10 text-center">
+          <p class="text-sm text-ink/55">
+            {copy.emptyPartner}
+            <a href={localizePath('/list-your-business/', locale)} class="ml-1 font-semibold text-brand hover:underline">{copy.emptyPartnerLink}</a>
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section id="services" class="container-x section-y">
+    <SectionHeading eyebrow={isEs ? 'Servicios' : 'Services'} title={copy.servicesTitle} description={copy.servicesDesc} />
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+        {categoriesWithCounts.map((cat) => (
+          <a
+            href={localizePath(`/locations/${loc.slug}/${cat.slug}/`, locale)}
+            class="group flex items-center gap-3.5 rounded-xl border border-ink/10 bg-white p-4 transition-all hover:border-brand/25 hover:shadow-soft"
+          >
+            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+              <CategoryIcon slug={cat.slug} class="h-[18px] w-[18px]" />
+            </div>
+            <div class="min-w-0">
+              <span class="block truncate text-sm font-semibold text-ink transition-colors group-hover:text-brand">{cat.name}</span>
+              <span class="mt-0.5 block truncate text-xs text-ink/50">
+                {cat.count > 0 ? `${cat.count} ${cat.count === 1 ? (isEs ? 'socio' : 'partner') : (isEs ? 'socios' : 'partners')}` : cat.classificationEn}
+              </span>
+            </div>
+            <span class="ml-auto text-accent transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+      <div class="lg:col-span-4">
+        <LeadForm
+          locale={locale}
+          variant="compact"
+          source="location"
+          location={loc.slug}
+          contextLabel={copy.leadContext}
+          intent="buy"
+        />
+      </div>
+    </div>
+
+    <div id="tips" class="mt-20 grid gap-10 border-t border-ink/10 pt-12 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="eyebrow">{copy.buyerEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">
+          {copy.buyerTitle}
+        </h2>
+        <ol class="mt-6 space-y-4">
+          {loc.buyerTips.map((tip, index) => (
+            <li class="flex items-start gap-4 border-b border-ink/10 pb-4 text-[15px] leading-relaxed text-ink/70 last:border-0">
+              <span class="font-display text-lg font-medium leading-none text-accent">{String(index + 1).padStart(2, '0')}</span>
+              <span>{tip}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="rounded-2xl bg-brand-soft p-7 md:p-9">
+        <div class="eyebrow">{copy.helpEyebrow}</div>
+        <h2 class="mt-4 font-display text-[1.9rem] font-medium leading-[1.1] tracking-tightest md:text-[2.2rem]">
+          {copy.helpTitle}
+        </h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-ink/70">{copy.helpText}</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          {helpCategories.map((catSlug) => {
+            const cat = categories.find((item) => item.slug === catSlug);
+            return cat ? (
+              <a
+                href={localizePath(`/locations/${loc.slug}/${cat.slug}/`, locale)}
+                class="rounded-full border border-ink/15 bg-white/70 px-4 py-2 text-xs font-semibold text-ink/75 transition-colors hover:border-brand/40 hover:bg-white hover:text-brand"
+              >
+                {cat.name} {isEs ? 'en' : 'in'} {loc.name}
+              </a>
+            ) : null;
+          })}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-20 grid gap-10 border-t border-ink/10 pt-10 lg:grid-cols-2">
+      <div>
+        <h2 class="font-display text-2xl font-medium tracking-tight">{copy.nearby}</h2>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {nearbyLocations.map((nearby) => (
+            <a href={localizePath(`/locations/${nearby.slug}/`, locale)} class="chip">{nearby.name}</a>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl font-medium tracking-tight">{copy.otherLocations}</h2>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {locations.filter((item) => item.slug !== loc.slug).map((item) => (
+            <a href={localizePath(`/locations/${item.slug}/`, locale)} class="chip">{item.name}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <RelatedGuides
+    locale={locale}
+    slugs={relatedGuideSlugs}
+    eyebrow={extra.guidesEyebrow}
+    title={extra.guidesTitle}
+  />
+
+  <FaqSection
+    id="faq"
+    eyebrow={copy.faqEyebrow}
+    title={copy.faqTitle}
+    faqs={loc.faqs}
+    note={copy.faqNote}
+  />
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={extra.ctaEyebrow}
+    title={extra.ctaTitle}
+    text={extra.ctaText}
+    primaryLabel={extra.ctaPrimary}
+    primaryHref={`${localizePath('/get-matched/', locale)}#intent=buy&location=${loc.slug}`}
+    secondaryLabel={extra.ctaSecondary}
+    secondaryHref={localizePath('/list-your-business/', locale)}
+  />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    function initLocationMap() {
+      const mapEl = document.getElementById('map');
+      if (!mapEl) return;
+      const lat = parseFloat(mapEl.dataset.lat || '19.2053');
+      const lng = parseFloat(mapEl.dataset.lng || '-69.3369');
+      const zoom = parseInt(mapEl.dataset.zoom || '13');
+      const name = mapEl.dataset.name || 'Samana';
+      const profileLabel = mapEl.dataset.profileLabel || 'View profile';
+      let listings: Array<{ lat: number; lng: number; name: string; url: string }> = [];
+      try { listings = JSON.parse(mapEl.dataset.listings || '[]'); } catch { listings = []; }
+      // @ts-ignore
+      const L = window.L;
+      if (!L) return;
+      const map = L.map('map').setView([lat, lng], zoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(map);
+      const icon = L.divIcon({
+        className: 'custom-marker',
+        html: '<div style="width:26px;height:26px;background:#0E4B52;border:3px solid #D9B67A;border-radius:50%;box-shadow:0 4px 12px rgba(8,46,51,0.35);"></div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -16],
+      });
+      const points: Array<[number, number]> = [];
+      listings.forEach((listing) => {
+        if (!listing.lat || !listing.lng) return;
+        const safeName = listing.name.replace(/[<>&"]/g, '');
+        const marker = L.marker([listing.lat, listing.lng], { icon }).addTo(map);
+        marker.bindPopup(`<strong>${safeName}</strong><br><a href="${listing.url}">${profileLabel}</a>`);
+        points.push([listing.lat, listing.lng]);
+      });
+      if (points.length === 0) {
+        points.push([lat, lng]);
+        const safeName = name.replace(/[<>&"]/g, '');
+        L.marker([lat, lng], { icon }).addTo(map).bindPopup(`<strong>${safeName}</strong><br>Samana, Dominican Republic`).openPopup();
+      }
+      if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 15 });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLocationMap);
+    else initLocationMap();
+  </script>
+</BaseLayout>

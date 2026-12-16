@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPartnerListings } from '../../data/partners';
+import { getLocations, getCategories } from '../../i18n/data';
+import HeroImage from '../shared/HeroImage.astro';
+import PartnerShowcaseCard from '../shared/PartnerShowcaseCard.astro';
+import StatLedger from '../shared/StatLedger.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import IntentPicker from '../shared/IntentPicker.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const partners = getPartnerListings();
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const totalReviews = partners.reduce((sum, item) => sum + item.reviewCount, 0);
+const avgRating =
+  partners.length > 0
+    ? partners.reduce((sum, item) => sum + item.rating, 0) / partners.length
+    : 0;
+
+const copy = isEs
+  ? {
+      metaTitle: 'Agencias inmobiliarias destacadas en Samaná — socios verificados',
+      metaDescription: `Conoce a los socios inmobiliarios destacados de Samaná. Perfiles premium con reseñas de Google, contacto directo por WhatsApp y teléfono.`,
+      heroEyebrow: 'Socios destacados',
+      heroTitleA: 'Agencias locales',
+      heroTitleAccent: 'en las que confiar',
+      heroSubtitle: `Socios inmobiliarios destacados en ${locations.length} zonas de Samaná. Cada perfil incluye reseñas de Google, servicios, horario y contacto directo.`,
+      heroCtaPrimary: 'Te conectamos gratis',
+      heroCtaSecondary: 'Ver socios destacados',
+      stats: [
+        { value: String(partners.length), label: 'Socios destacados' },
+        { value: `${avgRating.toFixed(1)}/5`, label: 'Valoración media Google' },
+        { value: String(totalReviews), label: 'Reseñas públicas citadas' },
+        { value: String(locations.length), label: 'Zonas de la península' },
+      ],
+      showcaseEyebrow: 'Directorio de socios',
+      showcaseTitle: 'Conoce a nuestros socios destacados.',
+      showcaseText: 'Cada socio tiene su propia landing con historia, servicios, reseñas, mapa y contacto directo. Sin competencia dentro de su página.',
+      note: 'Solo mostramos socios destacados. Los perfiles son espacios de pago claramente identificados; las guías y comparativas editoriales se mantienen independientes.',
+      howEyebrow: 'Para negocios locales',
+      howTitle: 'Por qué pagar un perfil destacado tiene sentido.',
+      howText: 'No es un listado más. Es una landing de conversión conectada a las páginas donde los compradores buscan en Samaná.',
+      howSteps: [
+        {
+          n: '01',
+          title: 'Landing premium propia',
+          text: 'Portada, historia, especialidades, servicios, proceso, reseñas de Google, mapa, horario y FAQ. Tu negocio con página de nivel profesional, sin competencia dentro.',
+        },
+        {
+          n: '02',
+          title: 'Visible donde buscan',
+          text: 'Tu ficha aparece en esta vitrina y en las páginas de tu zona y categoría, enlazada desde las guías que atraen compradores e inversores.',
+        },
+        {
+          n: '03',
+          title: 'Contacto directo y leads',
+          text: 'Llamada, WhatsApp oficial y formulario privado con enrutamiento al socio. Tú recibes la consulta; el sitio pone el tráfico.',
+        },
+      ],
+      browseEyebrow: 'Explorar y orientarse',
+      browseTitle: 'Empieza por el servicio o la zona que necesitas.',
+      browseText: 'Si aún no sabes a qué socio contactar, elige tu intención y te conectamos gratis con un profesional local adecuado.',
+      serviceLink: 'Todas las guías de servicio',
+      locationLink: 'Todas las guías de zona',
+      leadEyebrow: '¿No encuentras lo que buscas?',
+      leadTitle: 'Te conectamos con un profesional local.',
+      leadText: 'Cuéntanos qué necesitas y te orientamos hacia la agencia o especialista adecuado en Samaná. Sin costo.',
+      ctaEyebrow: '¿Tienes un negocio inmobiliario en Samaná?',
+      ctaTitle: 'Consigue tu landing de socio destacado.',
+      ctaText: 'Aparece en esta vitrina y en las páginas de tu zona y categoría, con contacto directo y consulta privada enrutada a tu negocio.',
+      ctaPrimary: 'Solicitar información',
+      ctaSecondary: 'o ver cómo trabajamos →',
+    }
+  : {
+      metaTitle: 'Featured real estate agencies in Samaná — verified local partners',
+      metaDescription: `Meet the featured real estate partners in Samaná. Premium profiles with Google reviews, direct WhatsApp and phone contact.`,
+      heroEyebrow: 'Featured partners',
+      heroTitleA: 'Local agencies',
+      heroTitleAccent: 'worth trusting',
+      heroSubtitle: `Featured real estate partners across ${locations.length} locations in Samaná. Every profile includes Google reviews, services, opening hours and direct contact details.`,
+      heroCtaPrimary: 'Get matched free',
+      heroCtaSecondary: 'View featured partners',
+      stats: [
+        { value: String(partners.length), label: 'Featured partners' },
+        { value: `${avgRating.toFixed(1)}/5`, label: 'Average Google rating' },
+        { value: String(totalReviews), label: 'Public reviews cited' },
+        { value: String(locations.length), label: 'Peninsula locations' },
+      ],
+      showcaseEyebrow: 'Partner directory',
+      showcaseTitle: 'Meet our featured partners.',
+      showcaseText: 'Each partner has its own landing page with story, services, reviews, map and direct contact. No competitor ads inside their page.',
+      note: 'We only display featured partners. Profiles are paid placements clearly labelled as partners; editorial guides and comparisons remain independent.',
+      howEyebrow: 'For local businesses',
+      howTitle: 'Why a featured partner profile is worth it.',
+      howText: 'It is not just another listing. It is a conversion landing page connected to the pages where buyers search in Samaná.',
+      howSteps: [
+        {
+          n: '01',
+          title: 'Your own premium landing',
+          text: 'Cover, story, specialties, services, process, Google reviews, map, hours and FAQ. Your business with a professional page — no competitor inside it.',
+        },
+        {
+          n: '02',
+          title: 'Visible where buyers search',
+          text: 'Your profile appears in this showcase and on your location and category pages, linked from guides that attract buyers and investors.',
+        },
+        {
+          n: '03',
+          title: 'Direct contact & leads',
+          text: 'Phone, official WhatsApp and a private enquiry form routed to the partner. You receive the enquiry; the site brings the traffic.',
+        },
+      ],
+      browseEyebrow: 'Browse & get guidance',
+      browseTitle: 'Start from the service or area you need.',
+      browseText: 'Not sure which partner to contact? Choose your intent and we will connect you free with a suitable local professional.',
+      serviceLink: 'All service guides',
+      locationLink: 'All area guides',
+      leadEyebrow: 'Not finding what you need?',
+      leadTitle: 'Get matched with a local professional.',
+      leadText: 'Tell us what you need and we will connect you with a suitable agency or specialist in Samaná. No cost.',
+      ctaEyebrow: 'Own a real estate business in Samaná?',
+      ctaTitle: 'Get your featured partner landing.',
+      ctaText: 'Appear in this showcase and on your location and category pages, with direct contact and private enquiries routed to your business.',
+      ctaPrimary: 'Request details',
+      ctaSecondary: 'or see how we work →',
+    };
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: copy.heroEyebrow, url: localizePath('/listings/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  canonical="/listings/"
+  locale={locale}
+  keywords={['featured real estate agencies Samana', 'real estate directory Samana', 'agencias inmobiliarias Samaná', 'Las Terrenas agencies']}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={copy.metaDescription}
+      url="/listings/"
+      primaryImage="/images/home/hero.jpg"
+      about={isEs ? 'Socios inmobiliarios destacados en Samaná' : 'Featured real estate partners in Samaná'}
+    />
+    <ItemListJsonLd
+      name={isEs ? 'Socios inmobiliarios destacados en Samaná' : 'Featured real estate partners in Samaná'}
+      description={copy.metaDescription}
+      items={partners.map((listing) => ({
+        name: listing.name,
+        url: absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale)),
+      }))}
+    />
+  </Fragment>
+
+  <HeroImage image="/images/home/hero.jpg" alt={isEs ? 'Agencias inmobiliarias destacadas en Samaná' : 'Featured real estate agencies in Samaná'} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{copy.heroEyebrow}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {copy.heroTitleA}{' '}<span class="italic text-[#e6cf9f]">{copy.heroTitleAccent}</span>
+    </Fragment>
+    <Fragment slot="subtitle">{copy.heroSubtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localizePath('/get-matched/', locale)} class="btn-accent">{copy.heroCtaPrimary} <span aria-hidden="true">→</span></a>
+        <a href="#partners" class="btn-light">{copy.heroCtaSecondary} <span aria-hidden="true">↓</span></a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x pt-12 md:pt-16">
+    <StatLedger items={copy.stats} />
+    <p class="mt-5 max-w-3xl text-xs leading-relaxed text-ink/45">{copy.note}</p>
+  </section>
+
+  <section id="partners" class="container-x section-y">
+    <SectionHeading eyebrow={copy.showcaseEyebrow} title={copy.showcaseTitle} description={copy.showcaseText} />
+    <div class:list={["mt-10 grid gap-5", partners.length === 1 ? "mx-auto max-w-xl" : "sm:grid-cols-2 lg:grid-cols-3"]}>
+      {partners.map((listing) => (
+        <PartnerShowcaseCard listing={listing} locale={locale} />
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <SectionHeading eyebrow={copy.howEyebrow} title={copy.howTitle} description={copy.howText} />
+      <div class="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+        {copy.howSteps.map((step) => (
+          <div class="border-t border-ink/15 pt-6">
+            <div class="font-display text-5xl font-medium leading-none text-accent/70">{step.n}</div>
+            <h3 class="mt-6 font-display text-2xl font-medium leading-snug tracking-tight text-ink">{step.title}</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-ink/60">{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <SectionHeading eyebrow={copy.browseEyebrow} title={copy.browseTitle} description={copy.browseText} />
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
+        <IntentPicker
+          locale={locale}
+          tone="dark"
+          eyebrow={isEs ? 'Empieza por tu intención' : 'Start with your intent'}
+          title={isEs ? '¿Qué necesitas?' : 'What do you need?'}
+          text={isEs ? 'Elige una opción y te conectamos gratis con un profesional local adecuado. Sin datos todavía.' : 'Choose an option and we will connect you free with a suitable local professional. No details yet.'}
+        />
+      </div>
+      <div class="space-y-8 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-display text-xl font-medium text-ink">{isEs ? 'Por servicio' : 'By service'}</h3>
+            <a href={localizePath('/categories/', locale)} class="link-arrow shrink-0">{copy.serviceLink} <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <a href={localizePath(`/categories/${cat.slug}/`, locale)} class="chip">{cat.name}</a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-display text-xl font-medium text-ink">{isEs ? 'Por zona' : 'By area'}</h3>
+            <a href={localizePath('/locations/', locale)} class="link-arrow shrink-0">{copy.locationLink} <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {locations.map((loc) => (
+              <a href={localizePath(`/locations/${loc.slug}/`, locale)} class="chip">{loc.name}</a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 grid gap-10 border-t border-ink/10 pt-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="eyebrow">{copy.leadEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">{copy.leadTitle}</h2>
+        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">{copy.leadText}</p>
+      </div>
+      <div class="lg:col-span-7">
+        <LeadForm locale={locale} variant="full" source="partners-hub" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={copy.ctaEyebrow}
+    title={copy.ctaTitle}
+    text={copy.ctaText}
+    primaryLabel={copy.ctaPrimary}
+    primaryHref={localizePath('/list-your-business/', locale)}
+    secondaryLabel={copy.ctaSecondary}
+    secondaryHref={localizePath('/about/', locale)}
+  />
+</BaseLayout>

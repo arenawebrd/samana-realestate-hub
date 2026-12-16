@@ -1,0 +1,22 @@
+{
+  "name": "Samana Real Estate Hub",
+  "short_name": "Samana RE",
+  "description": "Independent local directory of real estate agencies, agents, developers and property services in Samana province, Dominican Republic.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3EEE4",
+  "theme_color": "#0E4B52",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

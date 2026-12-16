@@ -1,0 +1,78 @@
+---
+import { getGuides } from '../../data/guides';
+import SectionHeading from '../shared/SectionHeading.astro';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const guides = getGuides(locale)
+  .filter((guide) =>
+    ['buying-property-in-samana-guide', 'best-areas-to-buy-property-in-samana', 'property-management-and-vacation-rentals-in-samana'].includes(guide.slug),
+  )
+  .concat(getGuides(locale).filter((guide) => guide.slug === 'foreigners-buying-property-dominican-republic'))
+  .slice(0, 3);
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Guías de Samaná',
+        title: 'Contenido práctico para comprar, vender o invertir con criterio.',
+        description:
+          'Guías independientes sobre costos, zonas, propiedad extranjera y gestión de alquileres en la península de Samaná.',
+        link: 'Todas las guías',
+        read: 'Leer guía',
+      }
+    : {
+        eyebrow: 'Samaná guides',
+        title: 'Practical reading before you buy, sell or invest.',
+        description:
+          'Independent guides on costs, areas, foreign ownership and property management across the Samaná peninsula.',
+        link: 'All guides',
+        read: 'Read guide',
+      };
+---
+
+<section class="container-x section-y">
+  <SectionHeading
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    description={copy.description}
+    linkHref={localizePath('/guides/', locale)}
+    linkLabel={copy.link}
+  />
+
+  <div class="mt-10 grid gap-6 md:grid-cols-3">
+    {guides.map((guide) => (
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+        <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="block overflow-hidden">
+          <img
+            src={guide.image}
+            alt=""
+            width="1880"
+            height="1253"
+            loading="lazy"
+            decoding="async"
+            class="h-44 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        </a>
+        <div class="flex flex-1 flex-col p-6">
+          <div class="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">
+            <span>{guide.category}</span>
+            <span class="text-ink/40">{guide.readingTime}</span>
+          </div>
+          <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+            <a href={localizePath(`/guides/${guide.slug}/`, locale)}>{guide.title}</a>
+          </h3>
+          <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink/60">{guide.excerpt}</p>
+          <div class="mt-auto pt-5">
+            <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-accent-dark">
+              {copy.read} <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,93 @@
+---
+import type { Listing } from '../../data/listings';
+import { getLocationBySlug, getCategoryBySlug } from '../../i18n/data';
+import { localizePath, type Locale } from '../../i18n/config';
+import { ui } from '../../i18n/ui';
+
+interface Props {
+  listing: Listing;
+  locale?: Locale;
+}
+
+const { listing, locale = 'en' } = Astro.props;
+const location = getLocationBySlug(listing.locationSlug, locale);
+const category = getCategoryBySlug(listing.categorySlug, locale);
+const t = ui[locale].common;
+---
+
+<a
+  href={localizePath(`/listings/${listing.slug}/`, locale)}
+  class="group flex h-full min-w-0 flex-col rounded-2xl border border-ink/10 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-card"
+  aria-label={`${listing.name} — ${category?.name ?? 'real estate'} ${locale === 'es' ? 'en' : 'in'} ${location?.name ?? 'Samana'}`}
+>
+  <div class="flex items-start justify-between gap-3">
+    <span class="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.17em] text-accent-dark">
+      {category?.name}
+    </span>
+
+    {listing.rating > 0 && (
+      <span class="flex shrink-0 items-center gap-1 text-xs text-ink/70">
+        <svg class="h-3.5 w-3.5 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+        <span class="font-semibold text-ink">
+          {listing.rating}<span class="sr-only"> out of 5</span>
+        </span>
+        <span class="text-ink/40">
+          ({listing.reviewCount}<span class="sr-only"> reviews</span>)
+        </span>
+      </span>
+    )}
+  </div>
+
+  <h3 class="mt-3 flex items-start gap-2 font-display text-[1.35rem] font-medium leading-snug tracking-[-0.01em] text-ink transition-colors group-hover:text-brand">
+    <span class="line-clamp-2">{listing.name}</span>
+    {listing.verified && (
+      <svg
+        class="mt-1 h-4 w-4 shrink-0 text-emerald-600"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-label={t.verified}
+        role="img"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    )}
+  </h3>
+
+  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/55">
+    {listing.street || listing.address}
+  </p>
+
+  <div class="mt-auto pt-6">
+    <div class="flex items-center justify-between gap-3 border-t border-ink/10 pt-5 text-xs">
+      <span class="flex min-w-0 items-center gap-1.5 text-ink/55">
+        <svg
+          class="h-3.5 w-3.5 shrink-0 text-accent"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <span class="truncate">{location?.name}</span>
+      </span>
+
+      <span class="flex shrink-0 items-center gap-2">
+        {listing.featured && (
+          <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-dark">{locale === 'es' ? 'Socio' : 'Partner'}</span>
+        )}
+        <span class="grid h-8 w-8 place-items-center rounded-full border border-ink/15 text-ink transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white" aria-hidden="true">
+          →
+        </span>
+      </span>
+    </div>
+  </div>
+</a>

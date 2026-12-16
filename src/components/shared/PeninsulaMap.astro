@@ -1,0 +1,237 @@
+---
+import { getLocations } from '../../i18n/data';
+import { getPartnerListingsByLocation } from '../../data/partners';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = 'en', class: className = '' } = Astro.props;
+const locations = getLocations(locale);
+const points = locations.map((loc) => ({
+  slug: loc.slug,
+  name: loc.name,
+  tagline: loc.tagline,
+  lat: loc.lat,
+  lng: loc.lng,
+  count: getPartnerListingsByLocation(loc.slug).length,
+  url: localizePath(`/locations/${loc.slug}/`, locale),
+}));
+const labels = {
+  partners: locale === 'es' ? 'socios destacados' : 'featured partners',
+  partner: locale === 'es' ? 'socio destacado' : 'featured partner',
+  cta: locale === 'es' ? 'Explorar zona' : 'Explore area',
+};
+---
+
+<div class:list={['peninsula-map-wrap overflow-hidden rounded-2xl border border-ink/10 bg-white p-2 shadow-soft', className]}>
+  <div
+    id="peninsula-map"
+    class="leaflet-map-host h-[380px] w-full overflow-hidden rounded-xl md:h-[500px]"
+    data-locations={JSON.stringify(points)}
+    data-labels={JSON.stringify(labels)}
+  ></div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  function initPeninsulaMap() {
+    const mapEl = document.getElementById('peninsula-map');
+    if (!mapEl) return;
+
+    // @ts-ignore
+    const L = window.L;
+    if (!L) return;
+
+    let points: Array<{
+      slug: string;
+      name: string;
+      tagline: string;
+      lat: number;
+      lng: number;
+      count: number;
+      url: string;
+    }> = [];
+    let labels = { partners: 'featured partners', partner: 'featured partner', cta: 'Explore area' };
+    try {
+      points = JSON.parse(mapEl.dataset.locations || '[]');
+      labels = { ...labels, ...JSON.parse(mapEl.dataset.labels || '{}') };
+    } catch {
+      points = [];
+    }
+
+    const map = L.map('peninsula-map', {
+      scrollWheelZoom: false,
+      zoomControl: true,
+      attributionControl: true,
+    }).setView([19.25, -69.4], 10);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Boundaries: geoBoundaries',
+      maxZoom: 18,
+    }).addTo(map);
+
+    fetch('/data/samana.geojson')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((geojson) => {
+        if (!geojson) return;
+        const province = {
+          type: 'FeatureCollection',
+          features: geojson.features.filter((f: any) => f.properties?.kind === 'province'),
+        };
+        const municipalities = {
+          type: 'FeatureCollection',
+          features: geojson.features.filter((f: any) => f.properties?.kind === 'municipality'),
+        };
+        const provinceLayer = L.geoJSON(province, {
+          style: {
+            color: '#B0884B',
+            weight: 2,
+            opacity: 0.9,
+            fillColor: '#0E4B52',
+            fillOpacity: 0.08,
+          },
+          interactive: false,
+        }).addTo(map);
+        L.geoJSON(municipalities, {
+          style: {
+            color: '#0E4B52',
+            weight: 1.2,
+            opacity: 0.35,
+            dashArray: '3 4',
+            fillColor: '#0E4B52',
+            fillOpacity: 0.04,
+          },
+          interactive: false,
+        }).addTo(map);
+        map.fitBounds(provinceLayer.getBounds(), { padding: [26, 26] });
+      })
+      .catch(() => {});
+
+    const escapeHtml = (value: string) => value.replace(/[<>&"]/g, '');
+
+    points.forEach((point) => {
+      const label = `${escapeHtml(point.name)}${point.count ? ` · ${point.count}` : ''}`;
+      const icon = L.divIcon({
+        className: 'samana-marker',
+        html: `<div class="samana-pin"><span class="samana-pin-dot">${point.count ? point.count : ''}</span><span class="samana-pin-label">${escapeHtml(point.name)}</span></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+        popupAnchor: [0, -12],
+      });
+      const countText =
+        point.count > 0
+          ? `<span class="samana-popup-count">${point.count} ${point.count === 1 ? labels.partner : labels.partners}</span>`
+          : '';
+      const marker = L.marker([point.lat, point.lng], { icon, title: label, keyboard: true }).addTo(map);
+      marker.bindPopup(
+        `<div class="samana-popup"><strong>${escapeHtml(point.name)}</strong><span>${escapeHtml(point.tagline)}</span>${countText}<a href="${point.url}">${labels.cta} →</a></div>`,
+        { closeButton: true, maxWidth: 240 },
+      );
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPeninsulaMap);
+  } else {
+    initPeninsulaMap();
+  }
+</script>
+
+<style>
+  :global(.samana-marker) {
+    background: transparent;
+    border: 0;
+  }
+
+  :global(.samana-pin) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  :global(.samana-pin-dot) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #0e4b52;
+    border: 2.5px solid #d9b67a;
+    color: #fffdf8;
+    font-family: var(--font-sans);
+    font-size: 9px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(8, 46, 51, 0.35);
+    flex-shrink: 0;
+  }
+
+  :global(.samana-pin-dot:empty) {
+    width: 16px;
+    height: 16px;
+  }
+
+  :global(.samana-pin-label) {
+    display: none;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.94);
+    color: #15262e;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(21, 38, 46, 0.15);
+  }
+
+  :global(.leaflet-marker-icon:hover .samana-pin-label),
+  :global(.leaflet-marker-icon:focus .samana-pin-label) {
+    display: inline-block;
+  }
+
+  @media (min-width: 768px) {
+    :global(.samana-pin-label) {
+      display: inline-block;
+    }
+  }
+
+  :global(.samana-popup) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-sans);
+    color: #15262e;
+    line-height: 1.4;
+  }
+
+  :global(.samana-popup strong) {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  :global(.samana-popup span) {
+    font-size: 12px;
+    color: rgba(21, 38, 46, 0.65);
+  }
+
+  :global(.samana-popup .samana-popup-count) {
+    color: #8f6a32;
+    font-weight: 700;
+  }
+
+  :global(.samana-popup a) {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0e4b52;
+    text-decoration: none;
+  }
+</style>

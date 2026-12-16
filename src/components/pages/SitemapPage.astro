@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getLocations, getCategories } from '../../i18n/data';
+import { getPartnerListings } from '../../data/partners';
+import { getGuides } from '../../data/guides';
+import { business } from '../../data/business';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const locations = [...getLocations(locale)].sort((a, b) => a.name.localeCompare(b.name));
+const categories = [...getCategories(locale)].sort((a, b) => a.name.localeCompare(b.name));
+const partners = getPartnerListings();
+const guides = getGuides(locale);
+
+const copy = isEs
+  ? {
+      title: 'Mapa del sitio — todas las páginas de Samana Real Estate Hub',
+      description: `Explora todas las guías de zona, páginas de servicio, guías prácticas y socios destacados de Samana Real Estate Hub. ${locations.length} zonas, ${categories.length} categorías y ${guides.length} guías.`,
+      breadcrumb: 'Mapa del sitio',
+      eyebrow: 'Todas las páginas',
+      h1: 'Mapa del sitio',
+      intro: 'Cada guía de zona, categoría, página local y perfil de socio del sitio. Usa el sitemap XML para buscadores o navega la versión HTML.',
+      xmlLabel: 'Sitemap XML',
+      reviewed: 'Última revisión',
+      mainTitle: 'Páginas principales',
+      guidesTitle: 'Guías prácticas',
+      locationsTitle: 'Zonas y páginas locales por servicio',
+      locationsMeta: `${locations.length} zonas × ${categories.length} categorías de servicio = ${locations.length * categories.length} páginas locales.`,
+      open: 'Abrir →',
+      guideLink: 'Guía inmobiliaria de',
+      categoriesTitle: 'Categorías de servicio',
+      partnersTitle: 'Socios destacados',
+      notFound: '¿No encuentras una página? Empieza por las',
+      locationGuides: 'guías de zona',
+      or: 'o',
+      searchDirectory: 'busca en el directorio',
+      mainPages: [
+        { label: 'Inicio', path: '/', description: 'Guía y directorio inmobiliario de Samaná.' },
+        { label: 'Zonas', path: '/locations/', description: 'Guías de las siete zonas de Samaná.' },
+        { label: 'Servicios', path: '/categories/', description: 'Categorías de servicios y comparativas.' },
+        { label: 'Guías', path: '/guides/', description: 'Artículos prácticos sobre compra, inversión y vida local.' },
+        { label: 'Socios destacados', path: '/listings/', description: 'Directorio de agencias y agentes destacados.' },
+        { label: 'Orientación gratuita', path: '/get-matched/', description: 'Conecta gratis con un profesional local.' },
+        { label: 'Nosotros', path: '/about/', description: 'Metodología, política editorial y contacto.' },
+        { label: 'Privacidad', path: '/privacy/', description: 'Cómo gestionamos datos y enlaces de terceros.' },
+        { label: 'Términos de uso', path: '/terms/', description: 'Normas de uso del directorio.' },
+      ],
+    }
+  : {
+      title: 'Sitemap — every page on Samana Real Estate Hub',
+      description: `Browse every location guide, service category page, guide article and featured partner on Samana Real Estate Hub. ${locations.length} locations, ${categories.length} categories and ${guides.length} guides.`,
+      breadcrumb: 'Sitemap',
+      eyebrow: 'All pages',
+      h1: 'Sitemap',
+      intro: 'Every location guide, service category, local page and partner profile on the site. Use the XML sitemap for search engines, or browse the HTML version below.',
+      xmlLabel: 'XML sitemap',
+      reviewed: 'Last reviewed',
+      mainTitle: 'Main pages',
+      guidesTitle: 'Practical guides',
+      locationsTitle: 'Locations and local service pages',
+      locationsMeta: `${locations.length} locations × ${categories.length} service categories = ${locations.length * categories.length} local pages.`,
+      open: 'Open →',
+      guideLink: 'real estate guide →',
+      categoriesTitle: 'Service categories',
+      partnersTitle: 'Featured partners',
+      notFound: "Can't find a page? Start with the",
+      locationGuides: 'location guides',
+      or: 'or',
+      searchDirectory: 'search the business directory',
+      mainPages: [
+        { label: 'Home', path: '/', description: 'Real estate guide and directory for Samaná province.' },
+        { label: 'Locations', path: '/locations/', description: 'Area guides for all seven locations.' },
+        { label: 'Services', path: '/categories/', description: 'Real estate service categories and comparison guides.' },
+        { label: 'Guides', path: '/guides/', description: 'Practical articles on buying, investing and local living.' },
+        { label: 'Featured partners', path: '/listings/', description: 'Directory of featured agencies and agents.' },
+        { label: 'Get matched free', path: '/get-matched/', description: 'Connect free with a local professional.' },
+        { label: 'About', path: '/about/', description: 'Methodology, editorial policy and contact details.' },
+        { label: 'Privacy policy', path: '/privacy/', description: 'How we handle data and third-party links.' },
+        { label: 'Terms of use', path: '/terms/', description: 'The rules for using this directory.' },
+      ],
+    };
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: copy.breadcrumb, url: localizePath('/sitemap/', locale) },
+];
+---
+
+<BaseLayout title={copy.title} description={copy.description} canonical="/sitemap/" locale={locale} keywords={['Samana Real Estate Hub sitemap', 'Samana real estate directory', 'all pages']}>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd type="CollectionPage" name={copy.title} description={copy.description} url={localizePath('/sitemap/', locale)} about="Sitemap for Samana Real Estate Hub" />
+  </Fragment>
+
+  <section class="container-x py-16 md:py-24">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-brand">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-ink/65">{copy.breadcrumb}</span>
+    </nav>
+
+    <div class="mx-auto mt-8 max-w-5xl border-t border-ink/15 pt-8">
+      <div class="eyebrow">{copy.eyebrow}</div>
+      <h1 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tightest md:text-5xl">{copy.h1}</h1>
+      <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink/65">{copy.intro}</p>
+      <p class="mt-2 text-xs text-ink/45">
+        {copy.xmlLabel}: <a href="/sitemap-index.xml" class="font-medium text-brand hover:underline">/sitemap-index.xml</a>
+        {' '}· {copy.reviewed} {business.contentUpdated}
+      </p>
+    </div>
+
+    <div class="mx-auto mt-12 max-w-5xl">
+      <h2 class="font-display text-2xl font-medium tracking-tight md:text-3xl">{copy.mainTitle}</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        {copy.mainPages.map((page) => (
+          <a href={localizePath(page.path, locale)} class="group rounded-xl border border-ink/10 bg-white p-4 transition-all hover:border-brand/25 hover:shadow-soft">
+            <span class="font-semibold text-ink transition-colors group-hover:text-brand">{page.label}</span>
+            <span class="mt-1 block text-xs text-ink/55">{page.description}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="mx-auto mt-14 max-w-5xl">
+      <h2 class="font-display text-2xl font-medium tracking-tight md:text-3xl">{copy.guidesTitle}</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        {guides.map((guide) => (
+          <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="group rounded-xl border border-ink/10 bg-white p-4 transition-all hover:border-brand/25 hover:shadow-soft">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-dark">{guide.category}</span>
+            <span class="mt-1 block font-semibold leading-snug text-ink transition-colors group-hover:text-brand">{guide.title}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="mx-auto mt-14 max-w-5xl">
+      <h2 class="font-display text-2xl font-medium tracking-tight md:text-3xl">{copy.locationsTitle}</h2>
+      <p class="mt-2 text-sm text-ink/55">{copy.locationsMeta}</p>
+      <div class="mt-5 space-y-3">
+        {locations.map((loc) => (
+          <details class="group rounded-xl border border-ink/10 bg-white p-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span class="font-display text-lg font-medium text-ink group-open:text-brand">{loc.name}</span>
+                <span class="ml-2 text-xs text-ink/45">{loc.typeEn}</span>
+              </span>
+              <span class="text-xs font-semibold text-brand">{copy.open}</span>
+            </summary>
+            <div class="mt-4 border-t border-ink/10 pt-4">
+              <a href={localizePath(`/locations/${loc.slug}/`, locale)} class="text-sm font-semibold text-brand hover:underline">
+                {loc.name} {copy.guideLink}
+              </a>
+              <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                {categories.map((cat) => (
+                  <li>
+                    <a href={localizePath(`/locations/${loc.slug}/${cat.slug}/`, locale)} class="text-sm text-ink/65 hover:text-brand">
+                      {cat.name} {isEs ? 'en' : 'in'} {loc.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <div class="mx-auto mt-14 max-w-5xl">
+      <h2 class="font-display text-2xl font-medium tracking-tight md:text-3xl">{copy.categoriesTitle}</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        {categories.map((cat) => (
+          <a href={localizePath(`/categories/${cat.slug}/`, locale)} class="group rounded-xl border border-ink/10 bg-white p-4 transition-all hover:border-brand/25 hover:shadow-soft">
+            <span class="font-semibold text-ink transition-colors group-hover:text-brand">{cat.name}</span>
+            <span class="mt-1 block text-xs text-ink/50">{cat.classificationEn}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="mx-auto mt-14 max-w-5xl">
+      <h2 class="font-display text-2xl font-medium tracking-tight md:text-3xl">{copy.partnersTitle}</h2>
+      <ul class="mt-5 grid gap-2 sm:grid-cols-2">
+        {partners.map((listing) => (
+          <li>
+            <a href={localizePath(`/listings/${listing.slug}/`, locale)} class="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink/70 transition-all hover:border-brand/25 hover:text-brand">
+              <span class="min-w-0 truncate">{listing.name}</span>
+              <span class="shrink-0 text-xs text-ink/40">{locations.find((loc) => loc.slug === listing.locationSlug)?.name ?? 'Samaná'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mx-auto mt-14 max-w-5xl rounded-2xl border border-ink/10 bg-white p-6">
+      <p class="text-sm text-ink/65">
+        {copy.notFound} <a href={localizePath('/locations/', locale)} class="font-semibold text-brand hover:underline">{copy.locationGuides}</a>
+        {' '}{copy.or} <a href={localizePath('/listings/', locale)} class="font-semibold text-brand hover:underline">{copy.searchDirectory}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,4 +1,7 @@
 ---
+import { business } from '../../data/business';
+import { absoluteUrl } from '../../lib/seo';
+
 interface Props {
   items: Array<{ name: string; url?: string }>;
 }
@@ -12,9 +15,13 @@ const data = {
     '@type': 'ListItem',
     position: i + 1,
     name: item.name,
-    ...(item.url ? { item: `${Astro.site}${item.url}` } : {}),
+    ...(item.url ? { item: absoluteUrl(item.url) } : {}),
   })),
 };
+
+// Keep the business import meaningful for builds where the site URL might be
+// overridden at runtime; absoluteUrl already uses business.siteUrl.
+void business;
 ---
 
 <script type="application/ld+json" set:html={JSON.stringify(data)} />

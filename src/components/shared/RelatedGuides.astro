@@ -1,0 +1,81 @@
+---
+import { getGuides } from '../../data/guides';
+import SectionHeading from './SectionHeading.astro';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  slugs?: string[];
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  limit?: number;
+  class?: string;
+}
+
+const {
+  locale = 'en',
+  slugs = [],
+  eyebrow,
+  title,
+  description,
+  limit = 3,
+  class: className = '',
+} = Astro.props;
+
+const isEs = locale === 'es';
+const allGuides = getGuides(locale);
+let guides = slugs.length > 0
+  ? slugs.map((slug) => allGuides.find((guide) => guide.slug === slug)).filter((g): g is NonNullable<typeof g> => Boolean(g))
+  : allGuides.slice(0, limit);
+if (guides.length < limit) {
+  const fallbacks = allGuides.filter((guide) => !guides.some((item) => item.slug === guide.slug));
+  guides = [...guides, ...fallbacks].slice(0, limit);
+}
+
+const copy = {
+  eyebrow: eyebrow ?? (isEs ? 'Guías prácticas' : 'Practical guides'),
+  title: title ?? (isEs ? 'Lee antes de decidir.' : 'Read before you decide.'),
+  description:
+    description ??
+    (isEs
+      ? 'Guías independientes sobre compra, inversión, costos y vida en la península de Samaná.'
+      : 'Independent guides on buying, investing, costs and living across the Samaná peninsula.'),
+  link: isEs ? 'Todas las guías' : 'All guides',
+  read: isEs ? 'Leer guía' : 'Read guide',
+};
+---
+
+<section class:list={['container-x section-y', className]}>
+  <SectionHeading
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    description={copy.description}
+    linkHref={localizePath('/guides/', locale)}
+    linkLabel={copy.link}
+  />
+  <div class="mt-10 grid gap-6 md:grid-cols-3">
+    {guides.map((guide) => (
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+        <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="block overflow-hidden">
+          <img src={guide.image} alt="" width="1880" height="1253" loading="lazy" decoding="async" class="h-40 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        </a>
+        <div class="flex flex-1 flex-col p-6">
+          <div class="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">
+            <span>{guide.category}</span>
+            <span class="text-ink/40">{guide.readingTime}</span>
+          </div>
+          <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+            <a href={localizePath(`/guides/${guide.slug}/`, locale)}>{guide.title}</a>
+          </h3>
+          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{guide.excerpt}</p>
+          <div class="mt-auto pt-5">
+            <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-accent-dark">
+              {copy.read} <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

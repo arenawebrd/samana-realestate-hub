@@ -1,33 +1,99 @@
 ---
 import { business } from '../../data/business';
-import { locations } from '../../data/locations';
-import { categories } from '../../data/categories';
+import type { Listing } from '../../data/listings';
+import type { Location } from '../../data/locations';
+import type { Category } from '../../data/categories';
+import { absoluteUrl, openingHoursSchema, schemaTypeForCategory } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  listing: Listing;
+  location?: Location;
+  category?: Category;
+  image?: string;
+  logo?: string;
+  locale?: Locale;
+}
+
+const { listing, location, category, image: customImage, logo: customLogo, locale = 'en' } = Astro.props;
+
+const url = absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale));
+const image = absoluteUrl(customImage || `/images/categories/${listing.categorySlug}.jpg`);
+const sameAs = [
+  listing.website,
+  listing.googleMapsUrl,
+  listing.socials.facebook,
+  listing.socials.instagram,
+  listing.socials.linkedin,
+].filter(Boolean);
+const hours = openingHoursSchema(listing.hours);
+const hasRating = listing.rating > 0 && listing.reviewCount > 0;
 
 const data = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: business.name,
-  description: business.description,
-  url: business.siteUrl,
-  publisher: {
-    '@type': 'Organization',
-    name: business.name,
-    url: business.siteUrl,
+  '@type': schemaTypeForCategory(listing.categorySlug),
+  '@id': `${url}#business`,
+  name: listing.name,
+  description: listing.description,
+  url,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  isPartOf: { '@id': `${business.siteUrl}/#website` },
+  image,
+  ...(customLogo ? { logo: absoluteUrl(customLogo) } : {}),
+  ...(listing.photo ? { photo: listing.photo } : {}),
+  ...(listing.phone ? { telephone: listing.phone } : {}),
+  ...(listing.email ? { email: listing.email } : {}),
+  ...(sameAs.length > 0 ? { sameAs } : {}),
+  ...(listing.googleMapsUrl ? { hasMap: listing.googleMapsUrl } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: listing.street || listing.address,
+    addressLocality: location?.name ?? 'Samana',
+    addressRegion: 'Samana',
+    ...(listing.postalCode ? { postalCode: listing.postalCode } : {}),
+    addressCountry: 'DO',
   },
-  mainEntity: {
-    '@type': 'ItemList',
-    name: 'Real estate services in Samana',
-    numberOfItems: locations.length * categories.length,
-    itemListElement: locations.slice(0, 3).map((loc) => ({
-      '@type': 'ListItem',
-      position: locations.indexOf(loc) + 1,
-      item: {
-        '@type': 'WebPage',
-        name: `${loc.name} real estate`,
-        url: `${business.siteUrl}/locations/${loc.slug}/`,
-      },
-    })),
-  },
+  ...(listing.lat && listing.lng
+    ? {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: listing.lat,
+          longitude: listing.lng,
+        },
+      }
+    : {}),
+  ...(hasRating
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: listing.rating,
+          reviewCount: listing.reviewCount,
+          bestRating: 5,
+          worstRating: 1,
+        },
+      }
+    : {}),
+  ...(location
+    ? {
+        areaServed: [
+          { '@type': 'Place', name: location.name },
+          { '@type': 'AdministrativeArea', name: 'Samana Province' },
+        ],
+      }
+    : { areaServed: { '@type': 'AdministrativeArea', name: 'Samana Province' } }),
+  knowsLanguage: listing.languages,
+  ...(category ? { category: category.name } : {}),
+  ...(hours.length > 0 ? { openingHoursSpecification: hours } : {}),
+  ...(listing.priceRange ? { priceRange: listing.priceRange } : {}),
+  ...(listing.yearEstablished ? { foundingDate: String(listing.yearEstablished) } : {}),
+  ...(listing.services.length > 0
+    ? {
+        makesOffer: listing.services.map((service) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: service },
+        })),
+      }
+    : {}),
 };
 ---
 

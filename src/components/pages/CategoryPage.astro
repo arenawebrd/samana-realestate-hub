@@ -1,0 +1,447 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCategories, getCategoryBySlug, getLocations, googleCategoriesBySlug } from '../../i18n/data';
+import { getPartnerListingsByCategory } from '../../data/partners';
+import { getGuides } from '../../data/guides';
+import { business } from '../../data/business';
+import HeroImage from '../shared/HeroImage.astro';
+import ListingCard from '../shared/ListingCard.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import StatLedger from '../shared/StatLedger.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import IntentPicker from '../shared/IntentPicker.astro';
+import RelatedGuides from '../shared/RelatedGuides.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { absoluteUrl, truncate } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  slug: string;
+}
+
+const { locale = 'en', slug } = Astro.props;
+const isEs = locale === 'es';
+const cat = getCategoryBySlug(slug, locale);
+if (!cat) throw new Error(`Unknown category: ${slug}`);
+const categories = getCategories(locale);
+const locations = getLocations(locale);
+const categoryPartners = getPartnerListingsByCategory(cat.slug);
+const locationsWithCounts = locations
+  .map((loc) => ({
+    ...loc,
+    count: categoryPartners.filter((listing) => listing.locationSlug === loc.slug).length,
+  }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+const googleCategories = googleCategoriesBySlug[cat.slug] ?? [];
+const catArticle = /^[aeiou]/i.test(cat.name) ? 'an' : 'a';
+
+const copy = isEs
+  ? {
+      metaTitle: `${cat.name} en Samaná — guía local y socios destacados`,
+      metaEyebrow: cat.classificationEn,
+      metaSubtitle: cat.tagline,
+      guideEyebrow: 'Guía de categoría',
+      aboutTitle: `Sobre los servicios de ${cat.name.toLowerCase()} en Samaná.`,
+      aboutP1: `<strong>${cat.name}</strong> (${cat.nameEs}) se clasifica dentro de <em>${cat.classificationEn}</em>. ${cat.description}`,
+      aboutP2: `En la provincia de Samaná, los servicios de ${cat.name.toLowerCase()} están disponibles en ${locations.length} zonas, desde Santa Bárbara de Samaná y Las Terrenas hasta comunidades más pequeñas como El Valle, Las Galeras, El Limón y Arroyo Barril. Usa las páginas de zona para comparar proveedores, tipos de propiedad y condiciones de mercado.`,
+      stats: [
+        { value: categoryPartners.length > 0 ? String(categoryPartners.length) : '—', label: categoryPartners.length > 0 ? (categoryPartners.length === 1 ? 'socio destacado' : 'socios destacados') : 'Socios en camino' },
+        { value: String(locations.length), label: 'Zonas cubiertas' },
+      ],
+      typicalScope: 'Alcance típico',
+      typicalScopeNote: 'Confirma el alcance exacto, entregables y honorarios por escrito antes de nombrar a cualquier proveedor.',
+      googleTitle: 'Categorías de Google Business Profile',
+      googleText: 'Los perfiles de socios se clasifican con categorías reales de Google Maps y Google Business Profile para que encuentres al especialista exacto que necesitas.',
+      partnersEyebrow: 'Socios destacados',
+      partnersTitle: `Socios de ${cat.name.toLowerCase()} en Samaná.`,
+      partnersDesc: categoryPartners.length > 0
+        ? `Compara ${categoryPartners.length} ${categoryPartners.length === 1 ? 'socio destacado' : 'socios destacados'} con reseñas, servicios, horario y contacto directo.`
+        : `Estamos sumando socios de ${cat.name.toLowerCase()} en Samaná. Pide orientación gratuita o solicita información para destacar tu negocio.`,
+      partnersLink: 'Ver agencias destacadas',
+      emptyPartner: `Aún no hay socios destacados de ${cat.name.toLowerCase()}.`,
+      emptyPartnerLink: 'Solicitar información →',
+      byLocationEyebrow: 'Por zona',
+      byLocationTitle: `${cat.name} por zona.`,
+      byLocationDesc: 'Cada página de zona cubre condiciones de mercado, tipos de propiedad y los socios que atienden esa área.',
+      noPartners: 'Guía local',
+      expectedEyebrow: 'Qué esperar',
+      expectedTitle: 'Servicios que puedes esperar.',
+      checklistEyebrow: 'Checklist de selección',
+      checklistTitle: 'Cómo elegir un proveedor.',
+      otherCategories: 'Otras categorías inmobiliarias',
+      leadEyebrow: '¿Necesitas ayuda para elegir?',
+      leadTitle: `Recibe cotizaciones de ${cat.name.toLowerCase()}.`,
+      leadText: 'Cuéntanos qué necesitas y te conectamos con un profesional adecuado en Samaná. Sin costo.',
+      faqEyebrow: `Preguntas sobre ${cat.name}`,
+      faqTitle: `${cat.name} en Samaná: preguntas clave.`,
+      faqNote: `Última revisión ${business.contentUpdated}. Honorarios y normas cambian; confirma detalles con un proveedor local cualificado.`,
+      ctaEyebrow: 'Publica tu negocio',
+      ctaTitle: 'Haz que te encuentren clientes locales.',
+      ctaText: `Únete al directorio y conecta con compradores, vendedores e inversores que buscan servicios de ${cat.name.toLowerCase()} en la provincia de Samaná.`,
+      ctaPrimary: 'Publica tu negocio',
+      ctaSecondary: 'o explora otras categorías →',
+      faqs: [
+        { q: `¿Cómo elegir ${cat.name.toLowerCase()} en Samaná?`, a: `${cat.howToChoose[0]} ${cat.howToChoose[1]}` },
+        ...cat.faqs,
+      ],
+    }
+  : {
+      metaTitle: `${cat.name} in Samana — directory and local guide`,
+      metaEyebrow: cat.classificationEn,
+      metaSubtitle: cat.tagline,
+      guideEyebrow: 'Category guide',
+      aboutTitle: `About ${cat.name.toLowerCase()} services in Samaná.`,
+      aboutP1: `<strong>${cat.name}</strong> (${cat.nameEs}) falls under <em>${cat.classificationEn}</em>. ${cat.description}`,
+      aboutP2: `In Samana province, ${cat.name.toLowerCase()} services are available across ${locations.length} locations, from Santa Barbara de Samana and Las Terrenas to smaller communities such as El Valle, Las Galeras, El Limon and Arroyo Barril. Use the location pages to compare local providers, property types and market conditions.`,
+      stats: [
+        { value: categoryPartners.length > 0 ? String(categoryPartners.length) : '—', label: categoryPartners.length > 0 ? (categoryPartners.length === 1 ? 'featured partner' : 'featured partners') : 'Partners coming soon' },
+        { value: String(locations.length), label: 'Locations covered' },
+      ],
+      typicalScope: 'Typical scope',
+      typicalScopeNote: 'Confirm the exact scope, deliverables and fees in writing before appointing any provider.',
+      googleTitle: 'Google Business Profile categories',
+      googleText: 'Partner profiles are matched to real Google Maps and Google Business Profile categories so you can find the exact specialist you need.',
+      partnersEyebrow: 'Featured partners',
+      partnersTitle: `${cat.name} partners in Samaná.`,
+      partnersDesc: categoryPartners.length > 0
+        ? `Compare ${categoryPartners.length} featured ${categoryPartners.length === 1 ? 'partner' : 'partners'} with ratings, services, opening hours and direct contact details.`
+        : `We are adding ${cat.name.toLowerCase()} partners in Samaná. Request free guidance or ask about featuring your business.`,
+      partnersLink: 'View featured agencies',
+      emptyPartner: `No featured ${cat.name.toLowerCase()} partners yet.`,
+      emptyPartnerLink: 'Request details →',
+      byLocationEyebrow: 'By location',
+      byLocationTitle: `${cat.name} by location.`,
+      byLocationDesc: 'Each location page covers local market conditions, property types and the providers serving that area.',
+      noPartners: 'Local guide',
+      expectedEyebrow: 'What to expect',
+      expectedTitle: 'Services to expect.',
+      checklistEyebrow: 'Selection checklist',
+      checklistTitle: 'How to choose a provider.',
+      otherCategories: 'Other real estate categories',
+      leadEyebrow: 'Need help choosing?',
+      leadTitle: `Get quotes for ${cat.name.toLowerCase()}.`,
+      leadText: 'Tell us what you need and we will connect you with a suitable local professional in Samaná. No cost.',
+      faqEyebrow: `${cat.name} FAQ`,
+      faqTitle: `${cat.name} in Samaná: key questions.`,
+      faqNote: `Last reviewed ${business.contentUpdated}. Fees and regulations can change; confirm details directly with a qualified local provider.`,
+      ctaEyebrow: 'List your business',
+      ctaTitle: 'Get discovered by local clients.',
+      ctaText: `Join the directory and connect with buyers, sellers and investors searching for ${cat.name.toLowerCase()} services in Samaná province.`,
+      ctaPrimary: 'List your business',
+      ctaSecondary: 'or explore other categories →',
+      faqs: [
+        { q: `How do I choose ${catArticle} ${cat.name.toLowerCase()} in Samana?`, a: `${cat.howToChoose[0]} ${cat.howToChoose[1]}` },
+        ...cat.faqs,
+      ],
+    };
+
+const relatedGuideSlugs = getGuides(locale)
+  .filter((guide) => guide.relatedCategories.includes(cat.slug))
+  .map((guide) => guide.slug);
+
+const extra = isEs
+  ? {
+      heroCtaPrimary: 'Te conectamos gratis',
+      heroCtaSecondary: 'Ver socios locales',
+      tocLabel: 'En esta página',
+      toc: [
+        { label: 'Resumen', href: '#overview' },
+        { label: 'Socios', href: '#partners' },
+        { label: 'Por zona', href: '#location-grid' },
+        { label: 'Servicios', href: '#services-guides' },
+        { label: 'FAQ', href: '#faq' },
+      ],
+      pickerEyebrow: 'Orientación gratuita',
+      pickerTitle: `¿Necesitas ${cat.name.toLowerCase()} en Samaná?`,
+      pickerText: 'Elige tu intención y te llevamos al formulario con esta categoría ya enfocada. Sin datos personales todavía.',
+      guidesEyebrow: 'Guías relacionadas',
+      guidesTitle: 'Entiende el proceso antes de contratar.',
+      ctaEyebrow: '¿Listo para dar el siguiente paso?',
+      ctaTitle: `Te conectamos con un especialista en ${cat.name.toLowerCase()}.`,
+      ctaText: 'Cuéntanos qué necesitas y te orientamos hacia un profesional local adecuado en Samaná. Gratis y sin compromiso.',
+      ctaPrimary: 'Te conectamos gratis',
+      ctaSecondary: 'o publica tu negocio →',
+    }
+  : {
+      heroCtaPrimary: 'Get matched free',
+      heroCtaSecondary: 'View local partners',
+      tocLabel: 'On this page',
+      toc: [
+        { label: 'Overview', href: '#overview' },
+        { label: 'Partners', href: '#partners' },
+        { label: 'By location', href: '#location-grid' },
+        { label: 'Services', href: '#services-guides' },
+        { label: 'FAQ', href: '#faq' },
+      ],
+      pickerEyebrow: 'Free local guidance',
+      pickerTitle: `Need ${cat.name.toLowerCase()} in Samaná?`,
+      pickerText: 'Choose your intent and we will take you to the form with this category in focus. No personal details yet.',
+      guidesEyebrow: 'Related guides',
+      guidesTitle: 'Understand the process before you hire.',
+      ctaEyebrow: 'Ready for a next step?',
+      ctaTitle: `Get matched with a ${cat.name.toLowerCase()} specialist.`,
+      ctaText: 'Tell us what you need and we will point you to a suitable local professional in Samaná. Free and no obligation.',
+      ctaPrimary: 'Get matched free',
+      ctaSecondary: 'or list your business →',
+    };
+
+const pageDescription = truncate(
+  isEs
+    ? `${cat.description} Compara ${categoryPartners.length} ${categoryPartners.length === 1 ? 'socio destacado' : 'socios destacados'} en ${locations.length} zonas de la provincia de Samaná.`
+    : `${cat.description} Compare ${categoryPartners.length} featured ${categoryPartners.length === 1 ? 'partner' : 'partners'} across ${locations.length} locations in Samana province.`,
+  160,
+);
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Servicios' : 'Services', url: localizePath('/categories/', locale) },
+  { name: cat.name, url: localizePath(`/categories/${cat.slug}/`, locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={pageDescription}
+  canonical={`/categories/${cat.slug}/`}
+  locale={locale}
+  ogImage={`/images/categories/${cat.slug}.jpg`}
+  ogImageAlt={`${cat.name} ${isEs ? 'en Samaná' : 'in Samana'}`}
+  keywords={[`${cat.name} Samana`, `${cat.name} Dominican Republic`, cat.nameEs, 'Samana real estate']}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <FAQPageJsonLd faqs={copy.faqs} />
+    {categoryPartners.length > 0 && (
+      <ItemListJsonLd
+        name={`${cat.name} ${isEs ? 'en Samaná' : 'in Samana'}`}
+        description={`${isEs ? 'Socios destacados de' : 'Featured partners for'} ${cat.name.toLowerCase()}`}
+        items={categoryPartners.map((listing) => ({
+          name: listing.name,
+          url: absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale)),
+        }))}
+      />
+    )}
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={pageDescription}
+      url={`/categories/${cat.slug}/`}
+      primaryImage={`/images/categories/${cat.slug}.jpg`}
+      about={`${cat.name} ${isEs ? 'en Samaná' : 'in Samana'}`}
+    />
+  </Fragment>
+
+  <HeroImage
+    image={`/images/categories/${cat.slug}.jpg`}
+    alt={`${cat.name} ${isEs ? 'en Samaná' : 'in Samana'}`}
+    height="md"
+    overlay="dark"
+    eyebrow={copy.metaEyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={localizePath('/categories/', locale)} class="transition-colors hover:text-white">{isEs ? 'Servicios' : 'Services'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{cat.name}</span>
+    </Fragment>
+    <Fragment slot="title">{cat.name}</Fragment>
+    <Fragment slot="subtitle">{copy.metaSubtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={`${localizePath('/get-matched/', locale)}#intent=buy&category=${cat.slug}`} class="btn-accent">{extra.heroCtaPrimary} <span aria-hidden="true">→</span></a>
+        <a href="#partners" class="btn-light">{extra.heroCtaSecondary} <span aria-hidden="true">↓</span></a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <div class="border-b border-ink/10 bg-white">
+    <nav aria-label={extra.tocLabel} class="container-x flex flex-wrap items-center gap-2 py-3.5">
+      <span class="mr-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">{extra.tocLabel}</span>
+      {extra.toc.map((item) => (
+        <a href={item.href} class="rounded-full border border-ink/10 bg-paper/50 px-3 py-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-brand/30 hover:bg-white hover:text-brand">{item.label}</a>
+      ))}
+    </nav>
+  </div>
+
+  <section id="overview" class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <div class="eyebrow">{copy.guideEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+          {copy.aboutTitle}
+        </h2>
+        <div class="prose-content mt-2">
+          <p set:html={copy.aboutP1} />
+          <p>{copy.aboutP2}</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <StatLedger items={copy.stats} columns={2} />
+        <div class="mt-8 rounded-2xl bg-accent-soft p-6">
+          <div class="field-label">{copy.typicalScope}</div>
+          <p class="mt-2 font-display text-xl font-medium leading-snug text-ink">{cat.typicalServices[0]}</p>
+          <p class="mt-2 text-xs leading-relaxed text-ink/50">{copy.typicalScopeNote}</p>
+        </div>
+        {googleCategories.length > 0 && (
+          <div class="mt-6 rounded-2xl border border-ink/10 bg-white p-6">
+            <div class="field-label">{copy.googleTitle}</div>
+            <p class="mt-2 text-xs leading-relaxed text-ink/55">{copy.googleText}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              {googleCategories.map((item) => (
+                <span class="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand">{item}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x pt-2 pb-16 md:pb-20">
+    <IntentPicker
+      locale={locale}
+      tone="dark"
+      extraQuery={`&category=${cat.slug}`}
+      eyebrow={extra.pickerEyebrow}
+      title={extra.pickerTitle}
+      text={extra.pickerText}
+    />
+  </section>
+
+  <section id="partners" class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <SectionHeading
+        eyebrow={copy.partnersEyebrow}
+        title={copy.partnersTitle}
+        description={copy.partnersDesc}
+        linkHref={localizePath(`/listings/?category=${cat.slug}`, locale)}
+        linkLabel={copy.partnersLink}
+      />
+
+      {categoryPartners.length > 0 ? (
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {categoryPartners.map((listing) => <ListingCard listing={listing} locale={locale} />)}
+        </div>
+      ) : (
+        <div class="mt-10 rounded-2xl border border-dashed border-ink/20 bg-paper/60 p-10 text-center">
+          <p class="text-sm text-ink/55">
+            {copy.emptyPartner}
+            <a href={localizePath('/list-your-business/', locale)} class="ml-1 font-semibold text-brand hover:underline">{copy.emptyPartnerLink}</a>
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <SectionHeading eyebrow={copy.byLocationEyebrow} title={copy.byLocationTitle} description={copy.byLocationDesc} />
+
+    <div id="location-grid" class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="grid gap-x-12 border-t border-ink/15 sm:grid-cols-2 lg:col-span-8">
+        {locationsWithCounts.map((loc) => (
+          <a
+            href={localizePath(`/locations/${loc.slug}/${cat.slug}/`, locale)}
+            class="group flex items-center justify-between gap-4 border-b border-ink/10 py-5 transition-colors"
+          >
+            <div class="min-w-0">
+              <span class="block font-display text-xl font-medium leading-snug text-ink transition-colors group-hover:text-brand">
+                {loc.name}
+              </span>
+              <span class="mt-0.5 block text-xs text-ink/50">{loc.typeEn}</span>
+            </div>
+            <div class="flex shrink-0 items-center gap-4">
+              <span class="text-xs font-medium text-ink/50">
+                {loc.count > 0
+                  ? `${loc.count} ${loc.count === 1 ? (isEs ? 'socio' : 'partner') : (isEs ? 'socios' : 'partners')}`
+                  : copy.noPartners}
+              </span>
+              <span class="text-accent transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="lg:col-span-4">
+        <LeadForm
+          locale={locale}
+          variant="compact"
+          source="category"
+          category={cat.slug}
+          categoryLabel={cat.name}
+          contextLabel={copy.leadTitle}
+          intent="buy"
+        />
+        <p class="mt-3 text-xs leading-relaxed text-ink/50">{copy.leadText}</p>
+      </div>
+    </div>
+
+    <div id="services-guides" class="mt-20 grid gap-10 border-t border-ink/10 pt-12 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="eyebrow">{copy.expectedEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">
+          {copy.expectedTitle}
+        </h2>
+        <ul class="mt-6 space-y-3">
+          {cat.typicalServices.map((service) => (
+            <li class="flex items-start gap-3 border-b border-ink/10 pb-3 text-[15px] leading-relaxed text-ink/70 last:border-0">
+              <span class="mt-0.5 text-accent" aria-hidden="true">✓</span>
+              <span>{service}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl bg-brand-soft p-7 md:p-9">
+        <div class="eyebrow">{copy.checklistEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">
+          {copy.checklistTitle}
+        </h2>
+        <ol class="mt-6 space-y-5">
+          {cat.howToChoose.map((step, index) => (
+            <li class="flex items-start gap-4 text-[15px] leading-relaxed text-ink/70">
+              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-display text-xs font-medium text-white">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <div class="mt-16">
+      <h2 class="font-display text-2xl font-medium tracking-tight">{copy.otherCategories}</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {categories.filter((item) => item.slug !== cat.slug).map((item) => (
+          <a href={localizePath(`/categories/${item.slug}/`, locale)} class="chip">{item.name}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RelatedGuides
+    locale={locale}
+    slugs={relatedGuideSlugs}
+    eyebrow={extra.guidesEyebrow}
+    title={extra.guidesTitle}
+  />
+
+  <FaqSection id="faq" eyebrow={copy.faqEyebrow} title={copy.faqTitle} faqs={copy.faqs} note={copy.faqNote} />
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={extra.ctaEyebrow}
+    title={extra.ctaTitle}
+    text={extra.ctaText}
+    primaryLabel={extra.ctaPrimary}
+    primaryHref={`${localizePath('/get-matched/', locale)}#intent=buy&category=${cat.slug}`}
+    secondaryLabel={extra.ctaSecondary}
+    secondaryHref={localizePath('/list-your-business/', locale)}
+  />
+</BaseLayout>

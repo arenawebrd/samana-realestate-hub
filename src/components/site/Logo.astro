@@ -1,39 +1,45 @@
 ---
-interface Props {
-  light?: boolean;
-}
-
-const { light = false } = Astro.props;
+// The wordmark inherits `currentColor` from its header or footer wrapper.
 ---
 
-<span class="inline-flex items-center gap-2">
+<span class="inline-flex items-center gap-2.5 text-current">
   <svg
-    width="28"
-    height="28"
-    viewBox="0 0 28 28"
+    width="38"
+    height="38"
+    viewBox="0 0 40 40"
     fill="none"
     aria-hidden="true"
     class="shrink-0"
   >
-    <rect x="1" y="1" width="26" height="26" rx="7" fill={light ? '#1E3A5F' : '#1E3A5F'} />
+    <rect width="40" height="40" rx="11" fill="#0E4B52" stroke="rgba(255,253,248,0.16)" stroke-width="1" />
     <path
-      d="M7 20V10a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"
-      stroke="#C9A84C"
-      strokeWidth="2"
-      strokeLinecap="round"
+      d="M10.5 21.5 20 12.5l9.5 9"
+      stroke="#FFFDF8"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
     />
     <path
-      d="M14 18v-5m0 0l-2 2m2-2l2 2"
-      stroke="#C9A84C"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      d="M14 21.5v6h12v-6"
+      stroke="#FFFDF8"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.9"
+    />
+    <path
+      d="M9 31.2c3.7-2.4 7.3-2.4 11 0s7.3 2.4 11 0"
+      stroke="#D9B67A"
+      stroke-width="1.7"
+      stroke-linecap="round"
     />
   </svg>
-  <span class:list={[
-    "font-display text-[1.1rem] font-bold tracking-tight",
-    light ? "text-paper" : "text-ink",
-  ]}>
-    Samana<span class="text-accent">.</span>RE
+  <span class="flex flex-col">
+    <span class="font-display text-[1.32rem] font-medium leading-none tracking-[-0.02em]">
+      Samaná<span class="text-accent">.</span>
+    </span>
+    <span class="mt-1 text-[8px] font-semibold uppercase tracking-[0.24em] opacity-55">
+      Real Estate Guide
+    </span>
   </span>
 </span>

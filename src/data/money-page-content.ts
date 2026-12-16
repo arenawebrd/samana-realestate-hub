@@ -10,17 +10,17 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   "santa-barbara-de-samana__real-estate-agency": {
     intro: "Santa Barbara de Samana is the capital of Samana province and home to the highest concentration of real estate agencies in the region. As the commercial hub, agencies here handle everything from beachfront condos in the bay area to residential homes in established neighborhoods like Los Gringos and Arroyo Barril.",
     market: "The agency landscape in Santa Barbara de Samana is competitive, with firms specializing in both local Dominican buyers and the growing international market. Most agencies maintain bilingual staff and have deep connections with developers throughout the province.",
-    faq: "The best real estate agencies in Santa Barbara de Samana are typically found along the main Malecon and in the commercial district near the port. Look for agencies with VRSA membership and verified client reviews.",
+    faq: "Established real estate agencies in Santa Barbara de Samana are generally found along the Malecon and in the commercial district near the port. Compare professional credentials, recent local transactions and client references rather than relying on advertising alone.",
   },
   "santa-barbara-de-samana__real-estate-agent": {
     intro: "Independent real estate agents in Santa Barbara de Samana offer personalized service that larger agencies sometimes cannot. These agents often specialize in specific neighborhoods or property types, giving them deep expertise in their niche.",
     market: "The agent market in the capital is diverse, with professionals covering residential, commercial, and investment properties. Many agents here have 10+ years of experience and established networks of buyers and sellers.",
-    faq: "To find a reliable real estate agent in Santa Barbara de Samana, ask for referrals from other property owners, check their VRSA registration, and request recent client testimonials before committing.",
+    faq: "To find a reliable real estate agent in Santa Barbara de Samana, ask for referrals from other property owners, request professional credentials and recent client references, and confirm fees in writing before committing.",
   },
   "santa-barbara-de-samana__real-estate-developer": {
     intro: "Santa Barbara de Samana is the epicenter of real estate development in the province. Developers here are building condominium complexes, gated communities, and mixed-use projects to meet growing demand from both local and international buyers.",
     market: "Major development corridors include the coastal road toward Las Terrenas and the hills surrounding the bay. New projects range from affordable residential units to luxury beachfront developments with resort-style amenities.",
-    faq: "Pre-construction prices in Santa Barbara de Samana typically range from $800-$2,500 per square meter depending on location and finishes. Early investors often see 20-40% appreciation by completion.",
+    faq: "Pre-construction prices in Santa Barbara de Samana commonly range from $800-$2,500 per square meter depending on location and finishes. Treat appreciation projections with caution and underwrite the purchase using current comparable prices, delivery risk and your own exit assumptions.",
   },
   "santa-barbara-de-samana__vacation-home-rental": {
     intro: "Vacation rental services in Santa Barbara de Samana manage properties for owners who want to generate income from the province's thriving tourism market. The city receives visitors year-round, with peak seasons from December to April.",
@@ -45,7 +45,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   "santa-barbara-de-samana__home-builder": {
     intro: "Home builders in Santa Barbara de Samana construct custom residential properties ranging from modest family homes to luxury villas. The city has experienced a construction boom driven by foreign investment and local demand.",
     market: "Builders in the capital work with a variety of styles, from traditional Dominican architecture to modern Caribbean designs. Popular areas for new construction include the hills overlooking the bay and developing neighborhoods.",
-    faq: "Construction costs in Santa Barbara de Samana range from $400-$800 per square meter for standard finishes to $1,000-$1,500+ for luxury builds. Most builders require 30-50% upfront with milestones during construction.",
+    faq: "Construction costs in Santa Barbara de Samana range from $400-$800 per square meter for standard finishes to $1,000-$1,500+ for luxury builds. Payment schedules vary; avoid paying large sums ahead of verified progress and keep signed progress reports and receipts.",
   },
   "santa-barbara-de-samana__real-estate-attorney": {
     intro: "Real estate attorneys in Santa Barbara de Samana are essential for navigating Dominican property law. They handle title searches, contract review, closing procedures, and ensure compliance with local regulations.",
@@ -76,7 +76,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   },
   "las-terrenas__vacation-home-rental": {
     intro: "Las Terrenas is the vacation rental capital of Samana province. With its beautiful beaches, vibrant nightlife, and international dining scene, the town attracts tourists year-round who prefer vacation rentals over hotels.",
-    market: "Short-term rentals in Las Terrenas achieve excellent occupancy rates, especially properties near Playa Coson and Playa Bonita. Well-managed vacation homes can generate 8-12% annual returns.",
+    market: "Short-term rentals in Las Terrenas see strong seasonal demand, especially properties near Playa Coson and Playa Bonita. Net returns vary with purchase price, occupancy, management fees, taxes and vacancy, so underwrite each property individually.",
     faq: "Vacation rental management in Las Terrenas is a competitive industry. Companies typically charge 20-25% of rental income and handle everything from Airbnb listings to guest services and maintenance.",
   },
   "las-terrenas__property-management": {
@@ -149,7 +149,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   "sanchez__home-builder": {
     intro: "Home builders in Sanchez construct properties for the local community and an increasing number of investors. The town offers affordable land and construction costs compared to coastal areas.",
     market: "Building in Sanchez offers excellent value, with lower land and construction costs. Popular projects include family homes, small apartment buildings, and properties designed for vacation rentals.",
-    faq: "Construction costs in Sanchez are typically 20-30% lower than in Las Terrenas or Santa Barbara de Samana, making it an attractive option for budget-conscious builders.",
+    faq: "Construction costs in Sanchez can be lower than in Las Terrenas or Santa Barbara de Samana, although access, topography and material choices affect the final budget. Obtain a detailed bill of quantities before comparing builders.",
   },
   "sanchez__real-estate-attorney": {
     intro: "Real estate attorneys in Sanchez handle property transactions in this growing market. They ensure legal compliance and protect buyer interests in an area where formal processes are still developing.",
@@ -216,8 +216,8 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
 
   // --- Las Galeras ---
   "las-galeras__real-estate-agency": {
-    intro: "Las Galeras sits at the eastern tip of the Samana peninsula, and real estate agencies here specialize in beachfront properties and eco-tourism opportunities. The area offers some of the best value beachfront in the Caribbean.",
-    market: "Agencies in Las Galeras focus on properties near Playa Rincon and Playa Coson, two of the most beautiful beaches in the world. The market attracts adventurous buyers seeking unspoiled Caribbean beauty.",
+    intro: "Las Galeras sits at the eastern tip of the Samana peninsula, and real estate agencies here specialize in beachfront properties and eco-tourism opportunities. The area can offer relatively accessible beachfront and land compared with more developed parts of the Caribbean.",
+    market: "Agencies in Las Galeras focus on properties near Playa Rincon, Playa Fronton and the village beaches. The market attracts buyers seeking privacy, nature and an unspoiled Caribbean setting.",
     faq: "Real estate agencies in Las Galeras are small operations that specialize in beachfront lots, eco-lodges, and vacation properties near the area's famous pristine beaches.",
   },
   "las-galeras__real-estate-agent": {
@@ -327,7 +327,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   "arroyo-barril__real-estate-agent": {
     intro: "Independent agents in Arroyo Barril have early-mover advantage in one of Samana's most promising emerging markets. Their knowledge of the area's development potential is valuable for forward-thinking investors.",
     market: "Agents in Arroyo Barril work with investors who recognize the area's growth potential due to its proximity to the airport and improving infrastructure.",
-    faq: "A local real estate agent in Arroyo Barril can identify properties with the best appreciation potential as the area continues to develop and improve its infrastructure.",
+    faq: "A local real estate agent in Arroyo Barril can help you compare land and commercial premises as the area develops. Focus on access, zoning, infrastructure and realistic exit scenarios rather than projected appreciation.",
   },
   "arroyo-barril__real-estate-developer": {
     intro: "Arroyo Barril presents significant development opportunities due to its proximity to the airport and lower land costs. Developers are beginning to recognize the area's potential for residential and commercial projects.",
@@ -347,7 +347,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
   "arroyo-barril__real-estate-consultant": {
     intro: "Real estate consultants in Arroyo Barril help investors understand the growth dynamics of this emerging area. Their insights are valuable for identifying opportunities before the market matures.",
     market: "Consultants in Arroyo Barril specialize in identifying development potential, infrastructure improvements, and market trends that will drive future growth.",
-    faq: "A real estate consultant in Arroyo Barril can help you understand the area's development trajectory and identify properties with the strongest appreciation potential.",
+    faq: "A real estate consultant in Arroyo Barril can help you understand the area's development trajectory and test a project's assumptions against demand, infrastructure and realistic exit scenarios.",
   },
   "arroyo-barril__apartment-complex": {
     intro: "Apartment development in Arroyo Barril is expected to grow as the area develops. Current residential options are primarily standalone homes and small buildings.",
@@ -365,7 +365,7 @@ const content: Record<ContentKey, { intro: string; market: string; faq: string }
     faq: "A real estate attorney in Arroyo Barril is crucial for ensuring proper documentation and title verification in this rapidly developing area.",
   },
   "arroyo-barril__real-estate-appraiser": {
-    intro: "Real estate appraisers in Arroyo Barril provide valuations for one of Samana's most dynamic emerging markets, where property values are rising rapidly.",
+    intro: "Real estate appraisers in Arroyo Barril provide valuations for an emerging market where asking prices vary widely and comparable sales can be limited. An independent report helps you test whether a price is supported by evidence.",
     market: "Appraising properties in Arroyo Barril requires understanding the rapid development trends and infrastructure improvements driving value increases.",
     faq: "Property appraisals in Arroyo Barril should account for the area's growth trajectory and infrastructure improvements, which significantly impact current and future values.",
   },

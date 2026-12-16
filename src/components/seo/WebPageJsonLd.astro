@@ -1,0 +1,50 @@
+---
+import { business } from '../../data/business';
+import { absoluteUrl } from '../../lib/seo';
+
+interface Props {
+  name: string;
+  description: string;
+  url: string;
+  primaryImage?: string;
+  dateModified?: string;
+  about?: string;
+  /** Schema.org page type, e.g. WebPage, AboutPage, CollectionPage, ContactPage. */
+  type?: string;
+}
+
+const {
+  name,
+  description,
+  url,
+  primaryImage,
+  dateModified = business.contentUpdated,
+  about,
+  type = 'WebPage',
+} = Astro.props;
+
+const pageUrl = absoluteUrl(url);
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': type,
+  '@id': `${pageUrl}#webpage`,
+  url: pageUrl,
+  name,
+  description,
+  inLanguage: 'en',
+  isPartOf: { '@id': `${business.siteUrl}/#website` },
+  dateModified,
+  ...(primaryImage ? { primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(primaryImage) } } : {}),
+  ...(about
+    ? {
+        about: {
+          '@type': 'Thing',
+          name: about,
+        },
+      }
+    : {}),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data)} />

@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BreadcrumbListJsonLd from '../../../components/seo/BreadcrumbListJsonLd.astro';
+import WebPageJsonLd from '../../../components/seo/WebPageJsonLd.astro';
+import { business } from '../../../data/business';
+import { localizePath } from '../../../i18n/config';
+
+const breadcrumbs = [
+  { name: 'Inicio', url: '/es/' },
+  { name: 'Términos de uso', url: '/es/terminos/' },
+];
+const pageTitle = 'Términos de uso — Samana Real Estate Hub';
+const pageDescription = 'Condiciones aplicables al uso del directorio, guías de zona, perfiles de socios destacados y servicio de consultas de Samana Real Estate Hub.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical="/terms/" locale="es" keywords={['términos de uso', 'Samana Real Estate Hub términos', 'aviso legal']}>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd name={pageTitle} description={pageDescription} url="/es/terminos/" about="Términos de uso de Samana Real Estate Hub" />
+  </Fragment>
+
+  <section class="container-x py-16 md:py-24">
+    <div class="mx-auto max-w-3xl">
+      <nav aria-label="Migas de pan" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+        <a href={localizePath('/', 'es')} class="transition-colors hover:text-brand">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink/65">Términos de uso</span>
+      </nav>
+      <div class="mt-8 border-t border-ink/15 pt-8">
+        <div class="eyebrow">Legal</div>
+        <h1 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tightest md:text-5xl">Términos de uso</h1>
+        <p class="mt-3 text-sm text-ink/45">Última actualización: {business.contentUpdated}</p>
+      </div>
+
+      <div class="prose-content mt-8">
+        <p>
+          Estas condiciones aplican al usar {business.name} (el “sitio”). Al navegar el sitio aceptas
+          estas condiciones. Si no estás de acuerdo, te pedimos no utilizar el sitio.
+        </p>
+
+        <h2>Qué es este sitio</h2>
+        <p>
+          El sitio es una guía independiente, directorio y servicio de consultas inmobiliarias de la
+          provincia de Samaná, República Dominicana. Publicamos guías de zona, artículos prácticos y
+          perfiles de socios destacados.
+        </p>
+        <p>
+          No somos una inmobiliaria, firma legal, asesor fiscal, tasador ni asesor financiero. No
+          representamos compradores ni vendedores, no negociamos transacciones, no custodiamos
+          depósitos ni brindamos asesoría legal, fiscal o de inversión. Cualquier operación es entre
+          tú y el negocio o propietario correspondiente.
+        </p>
+
+        <h2>Información del directorio</h2>
+        <p>
+          Los datos de negocios, horarios, servicios, valoraciones y número de reseñas se recopilan de
+          fuentes públicas e información facilitada. Pueden cambiar sin aviso. Intentamos mantener los
+          perfiles precisos, pero no garantizamos que todos los datos estén completos, actuales o sin
+          errores. Confirma honorarios, disponibilidad, credenciales y condiciones directamente con el
+          negocio antes de contratarlo.
+        </p>
+        <p>
+          La inclusión en el directorio no implica aval, certificación ni garantía de calidad. Las
+          valoraciones y reseñas atribuidas a Google son propiedad y responsabilidad de Google y de
+          quienes las escriben.
+        </p>
+
+        <h2>Perfiles de socios destacados</h2>
+        <p>
+          El directorio público muestra perfiles de socios destacados. Los espacios destacados son
+          espacios de pago claramente etiquetados como socios y solo los socios activos se muestran
+          públicamente. El pago no altera las evaluaciones editoriales, orientación de mercado ni la
+          independencia de guías y artículos.
+        </p>
+
+        <h2>Servicio de consultas</h2>
+        <p>
+          Cuando envías una consulta, podemos dirigirla a una o más agencias o socios locales
+          relevantes para que respondan. No garantizamos respuesta, cotización, coincidencia ni
+          resultado alguno. Eres responsable de verificar credenciales, honorarios y condiciones del
+          profesional que decidas contratar.
+        </p>
+
+        <h2>Orientación de mercado</h2>
+        <p>
+          Los rangos de precios, honorarios, costos de construcción y estimaciones de alquiler son
+          orientativos. Se basan en información general de mercado y no constituyen tasación, oferta,
+          garantía o predicción. Los valores y rentas pueden bajar o subir; los resultados reales
+          dependen de la propiedad, ubicación, estado, moneda y condiciones de la operación.
+        </p>
+
+        <h2>Enlaces de terceros</h2>
+        <p>
+          El sitio enlaza a webs de negocios, Google Maps, reseñas de Google, redes sociales y otros
+          recursos de terceros. No controlamos esos sitios ni somos responsables de su contenido,
+          disponibilidad, seguridad o privacidad. Seguir un enlace externo es bajo tu propio riesgo.
+        </p>
+
+        <h2>Uso aceptable</h2>
+        <ul>
+          <li>No usar el sitio para fines ilícitos, fraudulentos o engañosos.</li>
+          <li>No extraer, copiar ni republicar partes sustanciales del directorio sin permiso.</li>
+          <li>No interrumpir el sitio, eludir seguridad ni enviar información comercial falsa.</li>
+          <li>No usar datos de contacto del directorio para spam o marketing no solicitado.</li>
+        </ul>
+
+        <h2>Propiedad intelectual</h2>
+        <p>
+          Los textos originales, diseño, marca e identidad del sitio pertenecen a {business.name} o se
+          usan con permiso. Nombres de negocios, logos, fotografías y reseñas pertenecen a sus
+          respectivos titulares. Puedes enlazar al sitio y citar extractos breves con atribución, pero
+          no republicar el directorio en bloque sin permiso escrito.
+        </p>
+
+        <h2>Exención y limitación de responsabilidad</h2>
+        <p>
+          El sitio se ofrece “tal cual” y “según disponibilidad”. En la medida máxima permitida por la
+          ley, excluimos garantías de precisión, idoneidad para un fin particular y disponibilidad
+          ininterrumpida. No somos responsables de pérdidas derivadas de confiar en información del
+          directorio, orientación de mercado, enlaces de terceros u operaciones con negocios listados.
+          Nada aquí limita responsabilidad que no pueda limitarse legalmente.
+        </p>
+
+        <h2>Cambios y contacto</h2>
+        <p>
+          Podemos actualizar estas condiciones cuando cambie el sitio o la normativa. ¿Dudas? Escribe a{' '}
+          <a href={`mailto:${business.leadEmail}`}>{business.leadEmail}</a>. Consulta también nuestra{' '}
+          <a href={localizePath('/privacy/', 'es')}>política de privacidad</a>.
+        </p>
+      </div>
+
+      <div class="mt-10 rounded-2xl border border-ink/10 bg-white p-6">
+        <p class="text-sm text-ink/65">
+          Esta página es información general, no asesoría legal. Si necesitas asesoría sobre una
+          operación concreta, consulta a un abogado dominicano cualificado.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

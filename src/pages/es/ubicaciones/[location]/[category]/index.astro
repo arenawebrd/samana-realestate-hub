@@ -1,0 +1,19 @@
+---
+import MoneyPage from '../../../../../components/pages/MoneyPage.astro';
+import { locations } from '../../../../../data/locations';
+import { categories } from '../../../../../data/categories';
+import { localizeCategorySlug, canonicalCategorySlug } from '../../../../../i18n/config';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const loc of locations) {
+    for (const cat of categories) {
+      paths.push({ params: { location: loc.slug, category: localizeCategorySlug(cat.slug, 'es') } });
+    }
+  }
+  return paths;
+}
+
+const { location, category } = Astro.params;
+---
+<MoneyPage locale="es" location={location as string} category={canonicalCategorySlug(category as string, 'es')} />

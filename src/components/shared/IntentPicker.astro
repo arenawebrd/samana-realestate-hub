@@ -1,0 +1,121 @@
+---
+import { localizePath, type Locale } from '../../i18n/config';
+import { ui } from '../../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  extraQuery?: string;
+  intents?: string[];
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const {
+  locale = 'en',
+  eyebrow,
+  title,
+  text,
+  extraQuery = '',
+  intents = ['buy', 'sell', 'rent', 'manage', 'legal', 'valuation'],
+  tone = 'light',
+  class: className = '',
+} = Astro.props;
+
+const isEs = locale === 'es';
+const t = ui[locale].lead;
+const heading = {
+  eyebrow: eyebrow ?? (isEs ? 'Empieza aquí' : 'Start here'),
+  title: title ?? (isEs ? '¿Con qué necesitas ayuda?' : 'What do you need help with?'),
+  text: text ?? (isEs ? 'Elige una opción. Aún no necesitas dejar tus datos.' : 'Choose an option. No personal details needed yet.'),
+};
+const dark = tone === 'dark';
+
+const allIntents = [
+  { param: 'buy', label: t.intentBuy, icon: '<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/><path d="M3 21h18"/>' },
+  { param: 'sell', label: t.intentSell, icon: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>' },
+  { param: 'rent', label: t.intentRent, icon: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3 2.5 2.5-1.8 1.8 1.8 1.8-2.5 2.5-1.8-1.8-2 2"/>' },
+  { param: 'manage', label: t.intentManage, icon: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/>' },
+  { param: 'legal', label: t.intentLegal, icon: '<path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 7l-3 6a3 3 0 0 0 6 0z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/>' },
+  { param: 'valuation', label: t.intentValuation, icon: '<path d="M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.8"/>' },
+].filter((item) => intents.includes(item.param));
+---
+
+<div
+  class:list={[
+    'rounded-2xl p-6 md:p-8',
+    dark
+      ? 'border border-white/10 bg-brand-ink text-white'
+      : 'border border-ink/10 bg-white text-ink shadow-soft',
+    className,
+  ]}
+>
+  {dark ? <div class="eyebrow-light">{heading.eyebrow}</div> : <div class="eyebrow">{heading.eyebrow}</div>}
+  <h2
+    class:list={[
+      'mt-3 font-display text-[1.8rem] font-medium leading-[1.08] tracking-tightest md:text-[2.1rem]',
+      dark ? 'text-white' : 'text-ink',
+    ]}
+  >
+    {heading.title}
+  </h2>
+  <p class:list={['mt-2 max-w-lg text-sm leading-relaxed', dark ? 'text-white/65' : 'text-ink/60']}>
+    {heading.text}
+  </p>
+
+  <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
+    {allIntents.map((intent) => (
+      <a
+        href={`${localizePath('/get-matched/', locale)}#intent=${intent.param}${extraQuery}`}
+        class:list={[
+          'group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5',
+          dark
+            ? 'border-white/15 bg-white/[0.08] text-white hover:border-[#e6cf9f] hover:bg-[#fffdf8] hover:text-ink'
+            : 'border-ink/10 bg-paper/50 text-ink hover:border-brand/30 hover:bg-white hover:shadow-soft',
+        ]}
+      >
+        <span
+          class:list={[
+            'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors',
+            dark
+              ? 'border-white/15 bg-white/10 text-[#e6cf9f] group-hover:border-accent/40 group-hover:bg-accent-soft group-hover:text-accent-dark'
+              : 'border-ink/10 bg-brand-soft text-brand group-hover:bg-brand group-hover:text-white',
+          ]}
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={intent.icon} />
+        </span>
+        <span class="min-w-0 flex-1 leading-snug">{intent.label}</span>
+        <span
+          class:list={[
+            'shrink-0 transition-all duration-200 group-hover:translate-x-0.5',
+            dark ? 'text-white/45 group-hover:text-accent-dark' : 'text-ink/30 group-hover:text-accent-dark',
+          ]}
+          aria-hidden="true"
+        >→</span>
+      </a>
+    ))}
+  </div>
+
+  <div
+    class:list={[
+      'mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4 text-xs',
+      dark ? 'border-white/15 text-white/65' : 'border-ink/10 text-ink/55',
+    ]}
+  >
+    <span class="inline-flex items-center gap-1.5 font-medium">
+      <span class:list={['h-1.5 w-1.5 rounded-full', dark ? 'bg-[#e6cf9f]' : 'bg-accent']} aria-hidden="true"></span>
+      {isEs ? 'Sin datos personales por ahora' : 'No personal details yet'}
+    </span>
+    <a
+      href={`${localizePath('/get-matched/', locale)}${extraQuery ? `#${extraQuery.replace(/^&/, '')}` : ''}`}
+      class:list={[
+        'font-semibold underline-offset-4 transition-colors hover:underline',
+        dark ? 'text-[#e6cf9f] hover:text-white' : 'text-brand hover:text-accent-dark',
+      ]}
+    >
+      {isEs ? '¿Necesitas algo más? Cuéntanoslo' : 'Something else? Tell us what you need'} →
+    </a>
+  </div>
+</div>

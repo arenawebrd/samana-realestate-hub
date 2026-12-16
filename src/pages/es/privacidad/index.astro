@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BreadcrumbListJsonLd from '../../../components/seo/BreadcrumbListJsonLd.astro';
+import WebPageJsonLd from '../../../components/seo/WebPageJsonLd.astro';
+import { business } from '../../../data/business';
+import { localizePath } from '../../../i18n/config';
+
+const breadcrumbs = [
+  { name: 'Inicio', url: '/es/' },
+  { name: 'Política de privacidad', url: '/es/privacidad/' },
+];
+const pageTitle = 'Política de privacidad — Samana Real Estate Hub';
+const pageDescription = 'Cómo Samana Real Estate Hub gestiona correos, formularios de consulta, registros del servidor, cookies y enlaces a mapas y sitios de terceros.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical="/privacy/" locale="es" keywords={['política de privacidad', 'Samana Real Estate Hub privacidad', 'protección de datos']}>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <WebPageJsonLd name={pageTitle} description={pageDescription} url="/es/privacidad/" about="Política de privacidad de Samana Real Estate Hub" />
+  </Fragment>
+
+  <section class="container-x py-16 md:py-24">
+    <div class="mx-auto max-w-3xl">
+      <nav aria-label="Migas de pan" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+        <a href={localizePath('/', 'es')} class="transition-colors hover:text-brand">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink/65">Política de privacidad</span>
+      </nav>
+      <div class="mt-8 border-t border-ink/15 pt-8">
+        <div class="eyebrow">Legal</div>
+        <h1 class="mt-4 font-display text-4xl font-medium leading-[1.05] tracking-tightest md:text-5xl">Política de privacidad</h1>
+        <p class="mt-3 text-sm text-ink/45">Última actualización: {business.contentUpdated}</p>
+      </div>
+
+      <div class="prose-content mt-8">
+        <p>
+          Esta política explica qué información recopila {business.name} cuando usas este sitio web,
+          por qué la recopilamos y qué opciones tienes. El sitio no tiene cuentas de usuario, registro
+          a boletines ni rastreadores publicitarios.
+        </p>
+
+        <h2>Quiénes somos</h2>
+        <p>
+          {business.name} es una guía local independiente y directorio inmobiliario de la provincia de
+          Samaná, República Dominicana. Puedes contactarnos en <a href={`mailto:${business.leadEmail}`}>{business.leadEmail}</a>.
+        </p>
+
+        <h2>Información que recopilamos</h2>
+        <ul>
+          <li><strong>Información que nos envías.</strong> Cuando envías un formulario de consulta o nos escribes sobre un perfil, corrección, reclamo o alianza, recibimos los datos que proporcionas: nombre, correo, teléfono, zona de interés y mensaje.</li>
+          <li><strong>Información técnica.</strong> Nuestro proveedor de hosting puede procesar registros estándar como dirección IP, tipo de navegador, URL solicitada, referente y marcas de tiempo por seguridad, rendimiento y prevención de abuso.</li>
+          <li><strong>Información de negocios.</strong> Los perfiles contienen datos de contacto comerciales y otra información pública o facilitada para su publicación.</li>
+        </ul>
+
+        <h2>Cómo usamos la información</h2>
+        <ul>
+          <li>Para responder a tu consulta o procesar una solicitud de perfil o corrección.</li>
+          <li>Para dirigir una consulta inmobiliaria a una agencia o socio local relevante que pueda atenderla.</li>
+          <li>Para mantener el directorio preciso, seguro y disponible.</li>
+          <li>Para entender tráfico agregado y mejorar la estructura y contenido del sitio.</li>
+          <li>Para cumplir obligaciones legales aplicables.</li>
+        </ul>
+
+        <h2>Consultas y socios locales</h2>
+        <p>
+          Cuando nos pides que te conectemos con un profesional local, podemos compartir los datos de
+          tu consulta (nombre, contacto, zona, tipo de solicitud y mensaje) con una o más agencias o
+          socios locales relevantes para que puedan responder. No compartimos consultas para fines no
+          relacionados ni enviamos comunicaciones comerciales salvo que lo solicites.
+        </p>
+
+        <h2>Cookies y analítica</h2>
+        <p>
+          Este sitio no instala cookies publicitarias ni de perfilado. Si añadimos analítica respetuosa
+          con la privacidad en el futuro, actualizaremos esta política y evitaremos herramientas que
+          construyan perfiles publicitarios individuales. Algunas funciones cargan contenido o mapas de
+          terceros, que pueden recibir tu IP y datos del navegador como parte de la solicitud.
+        </p>
+
+        <h2>Mapas y enlaces de terceros</h2>
+        <p>
+          Las páginas de zona usan mosaicos de OpenStreetMap y los perfiles pueden enlazar a Google
+          Maps, reseñas de Google, webs de negocios y redes sociales. Al seguir esos enlaces o cargar
+          contenido de terceros se aplica la política de privacidad del proveedor correspondiente.
+          No controlamos sus prácticas de datos.
+        </p>
+
+        <h2>Compartición y conservación</h2>
+        <p>
+          Podemos compartir información con proveedores que alojan el sitio, gestionan consultas o
+          prestan servicios de correo, estrictamente para operar el sitio. Conservamos la
+          correspondencia el tiempo necesario para atender la solicitud y mantener trazabilidad de
+          correcciones. Los registros del servidor se conservan según el calendario del hosting.
+        </p>
+
+        <h2>Tus opciones y derechos</h2>
+        <p>
+          Puedes pedir acceso, corrección o eliminación de los datos personales que nos hayas enviado,
+          sujeto a requisitos legales y operativos. Escribe a <a href={`mailto:${business.leadEmail}`}>{business.leadEmail}</a> con
+          el asunto “Solicitud de privacidad”.
+        </p>
+
+        <h2>Menores</h2>
+        <p>Este sitio está dirigido a adultos y no a menores. No recopilamos a sabiendas datos personales de menores.</p>
+
+        <h2>Cambios</h2>
+        <p>Podemos actualizar esta política cuando cambie el sitio o la normativa. La fecha de “última actualización” al inicio indica la última revisión.</p>
+      </div>
+
+      <div class="mt-10 rounded-2xl border border-ink/10 bg-white p-6">
+        <p class="text-sm text-ink/65">
+          ¿Dudas sobre esta política? Escribe a <a href={`mailto:${business.leadEmail}`} class="font-semibold text-brand hover:underline">{business.leadEmail}</a>.
+          Consulta también nuestros <a href={localizePath('/terms/', 'es')} class="font-semibold text-brand hover:underline">términos de uso</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

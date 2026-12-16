@@ -1,0 +1,396 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import StatLedger from '../shared/StatLedger.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getLocations, getCategories } from '../../i18n/data';
+import { getPartnerListings } from '../../data/partners';
+import { getGuides } from '../../data/guides';
+import { business } from '../../data/business';
+import { truncate } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const partners = getPartnerListings();
+const guides = getGuides(locale);
+
+const copy = isEs
+  ? {
+      metaTitle: 'Sobre Samana Real Estate Hub — guía local independiente',
+      metaDescription: truncate(
+        `Descubre cómo Samana Real Estate Hub investiga, publica y mantiene guías de ${locations.length} zonas y perfiles de socios destacados en la provincia de Samaná.`,
+        160,
+      ),
+      heroAlt: 'Provincia de Samaná, República Dominicana',
+      heroEyebrow: 'Sobre el directorio',
+      heroTitleA: 'Una guía independiente del',
+      heroTitleAccent: 'mercado inmobiliario de Samaná',
+      heroSubtitle: 'Publicamos guías locales y perfiles de socios destacados para que compradores, vendedores e inversores comparen profesionales en la provincia de Samaná.',
+      whatEyebrow: 'Qué hacemos',
+      whatTitle: 'Información local, bien organizada.',
+      whatP1: `<strong>${business.name}</strong> es una guía local independiente y directorio inmobiliario de la provincia de Samaná, República Dominicana. Cubrimos ${locations.length} zonas, ${categories.length} categorías de servicio y ${guides.length} guías prácticas, además de perfiles de socios destacados.`,
+      whatP2: 'El sitio existe para resolver un problema práctico: la información de propiedad en Samaná está dispersa entre redes sociales, clasificados, mensajería y referidos informales. Reunimos guías de zona, comparativas de servicios y contacto de profesionales en un solo lugar.',
+      whatP3: 'No somos una inmobiliaria y no vendemos propiedades. Nuestro trabajo es ayudarte a entender el mercado y encontrar al profesional local adecuado.',
+      stats: [
+        { value: String(locations.length), label: 'Zonas de la península' },
+        { value: String(categories.length), label: 'Categorías de servicio' },
+        { value: String(guides.length), label: 'Guías prácticas' },
+        { value: String(partners.length), label: 'Socios destacados' },
+      ],
+      processEyebrow: 'Cómo funciona el directorio',
+      processTitle: 'Investigado, organizado y actualizado.',
+      processDesc: 'Cada perfil y guía sigue un proceso consistente para que las comparaciones sean claras en todas las zonas y categorías.',
+      process: [
+        { title: 'Recopilamos información pública', text: 'Los perfiles se construyen con datos públicos de negocios: nombre, dirección, teléfono, web, horario y resumen de reseñas públicas. No inventamos reseñas, valoraciones ni servicios.' },
+        { title: 'Organizamos por zona y servicio', text: 'Cada negocio se asigna a una zona de Samaná y a una categoría de servicio alineada con Google Business Profile, para comparar proveedores que realmente atienden tu zona.' },
+        { title: 'Revisamos correcciones y solicitudes', text: 'Negocios y lectores pueden pedir correcciones o reclamar un perfil. Verificamos el cambio con fuentes públicas y actualizamos la página cuando se confirma.' },
+      ],
+      methodologyEyebrow: 'Metodología',
+      methodologyTitle: 'Qué revisamos.',
+      methodology: [
+        'Nombre, dirección y datos de contacto se comprueban con listados públicos y la web del negocio cuando existe.',
+        'Las valoraciones y número de reseñas se atribuyen a Google y no se presentan como reseñas propias.',
+        'Los perfiles destacados son socios de pago identificados como tales y no alteran el orden editorial de las guías.',
+        'Los rangos de precios son orientativos, no una tasación formal ni una oferta.',
+        'Enlazamos fuentes primarias cuando es posible y fechamos la última revisión de las guías.',
+        'Corregimos o retiramos perfiles que no podamos verificar tras una solicitud razonable.',
+      ],
+      independenceEyebrow: 'Independencia editorial',
+      independenceTitle: 'Escrito para lectores, no para anunciantes.',
+      independenceP1: 'Nuestras guías de zona y comparativas de servicios se escriben para lectores, no para anunciantes. Un negocio no puede comprar una mejor valoración, una insignia falsa de “verificado” ni una descripción favorable.',
+      independenceP2: 'Los perfiles destacados son espacios de pago claramente etiquetados y se mantienen separados de las recomendaciones editoriales. Si aceptamos una colaboración de pago, quedará clara en la página y no cambiará la orientación de mercado.',
+      independenceP3: 'Los precios, honorarios y disponibilidad cambian. Cada guía muestra fecha de revisión y corregimos errores materiales cuando se nos informan.',
+      businessEyebrow: 'Para negocios',
+      businessTitle: 'Para negocios',
+      businessText: 'Si ofreces servicios inmobiliarios o de propiedad en la provincia de Samaná, puedes solicitar información sobre un perfil de socio destacado. Envíanos nombre, dirección, teléfono, web, horario, categoría y zonas que cubres.',
+      businessBullets: [
+        'Perfil destacado con contacto, servicios y mapa',
+        'Presencia en páginas de zona, categoría y búsquedas relevantes',
+        'Capacidad de solicitar correcciones cuando cambien tus datos',
+        'Etiquetado claro como socio destacado',
+      ],
+      businessCta: 'Solicitar información',
+      buyerEyebrow: 'Para compradores e inversores',
+      buyerTitle: 'Para compradores e inversores',
+      buyerText: 'Empieza por la guía de la zona que te interesa y compara proveedores en la categoría relevante. Pide a cada negocio transacciones recientes, honorarios por escrito y referencias de clientes con necesidades similares.',
+      buyerLinks: [
+        { label: 'Guías de zona', path: '/locations/' },
+        { label: 'Categorías de servicio', path: '/categories/' },
+        { label: 'Guías prácticas', path: '/guides/' },
+      ],
+      buyerNote: 'Nada en este sitio es asesoría legal, fiscal o de inversión. Usa siempre un abogado independiente y verifica título, deslinde y zonificación antes de transferir fondos.',
+      contactEyebrow: 'Contacto',
+      contactTitle: 'Correcciones, solicitudes y preguntas.',
+      contactText: 'Somos un editor independiente en la provincia de Samaná. El correo es la vía más rápida para correcciones, solicitudes de socios o alianzas.',
+      responseTime: 'Tiempo de respuesta habitual: 2–3 días hábiles.',
+      contactArea: 'Zona de servicio',
+      contactAreaValue: 'Provincia de Samaná, República Dominicana',
+      contactLocations: 'Zonas',
+      contactReviewed: 'Contenido revisado por última vez',
+      contactCorrections: 'Correcciones',
+      contactReport: 'Reportar un problema de perfil →',
+      contactEmail: business.leadEmail,
+      faqEyebrow: 'Preguntas sobre el directorio',
+      faqTitle: 'Cómo funciona este directorio.',
+      faqNote: `Última revisión ${business.contentUpdated}. Consulta también nuestra política de privacidad y términos de uso.`,
+      ctaTitle: 'Forma parte del directorio.',
+      ctaText: 'Solicita información sobre un perfil de socio destacado para tu negocio inmobiliario en Samaná.',
+      ctaPrimary: 'Solicitar información',
+      ctaSecondary: 'o ver socios destacados →',
+      faqs: [
+        { q: '¿Samana Real Estate Hub es una agencia inmobiliaria?', a: 'No. Somos una guía y directorio independiente. No listamos propiedades en venta, no representamos compradores ni vendedores, no negociamos transacciones ni custodiamos fondos. Publicamos guías y perfiles para que compares proveedores y contactes directamente.' },
+        { q: '¿Cómo se seleccionan los negocios del directorio?', a: 'Publicamos perfiles de socios destacados que ofrecen servicios inmobiliarios en Samaná y tienen presencia pública verificable. La inclusión no es un aval. Priorizamos perfiles completos, con zona, categoría y contacto claros.' },
+        { q: '¿Cobran por aparecer en el directorio?', a: 'Los perfiles destacados son espacios de socios de pago, siempre etiquetados como tales. Las guías editoriales, comparativas y rangos de precios se mantienen independientes de la publicidad.' },
+        { q: '¿Cómo gestionan reseñas y valoraciones?', a: 'Las valoraciones y conteos mostrados provienen de datos públicos de Google y se atribuyen a Google. No escribimos ni editamos reseñas. Recomendamos leer varias reseñas y pedir referencias directas.' },
+        { q: '¿Puedo corregir o reclamar un perfil?', a: 'Sí. Escríbenos con la URL del perfil, el cambio solicitado y una fuente verificable. Los propietarios también pueden pedir reclamar un perfil para mantener actualizados contacto y servicios.' },
+        { q: '¿Ofrecen asesoría legal, fiscal o de inversión?', a: 'No. Las guías son información general para compradores, vendedores e inversores. No son asesoría legal, fiscal, contable ni de inversión. Las operaciones inmobiliarias en República Dominicana requieren debida diligencia legal independiente.' },
+      ],
+    }
+  : {
+      metaTitle: 'About Samana Real Estate Hub — independent local guide',
+      metaDescription: truncate(
+        `Learn how Samana Real Estate Hub researches and maintains guides for ${locations.length} locations and featured partner profiles across Samana province.`,
+        160,
+      ),
+      heroAlt: 'Samana province, Dominican Republic',
+      heroEyebrow: 'About the directory',
+      heroTitleA: 'An independent guide to',
+      heroTitleAccent: 'Samaná real estate',
+      heroSubtitle: 'We publish local area guides and featured partner profiles so buyers, sellers and investors can compare providers across Samaná province.',
+      whatEyebrow: 'What we do',
+      whatTitle: 'Local information, clearly organised.',
+      whatP1: `<strong>${business.name}</strong> is an independent real estate guide and local directory for Samana province, Dominican Republic. We cover ${locations.length} locations, ${categories.length} service categories and ${guides.length} practical guides, plus featured partner profiles.`,
+      whatP2: 'The site exists to solve a practical problem: property information in Samaná is scattered across social media, classifieds, messaging apps and informal referrals. We bring area guides, service comparisons and professional contact details into one place.',
+      whatP3: 'We are not a brokerage and we do not sell property. Our job is to help you understand the market and find the right local professional.',
+      stats: [
+        { value: String(locations.length), label: 'Peninsula locations' },
+        { value: String(categories.length), label: 'Service categories' },
+        { value: String(guides.length), label: 'Practical guides' },
+        { value: String(partners.length), label: 'Featured partners' },
+      ],
+      processEyebrow: 'How the directory works',
+      processTitle: 'Researched, organised and kept current.',
+      processDesc: 'Every profile and guide follows the same simple process, so comparisons stay consistent across locations and categories.',
+      process: [
+        { title: 'We collect public business information', text: 'Profiles are built from publicly available business data: name, address, phone, website, opening hours and public review summaries. We do not invent reviews, ratings or service claims.' },
+        { title: 'We organise by location and service', text: 'Each business is mapped to a Samaná location and a service category aligned with Google Business Profile, so buyers can compare providers who actually work in their area.' },
+        { title: 'We review corrections and claims', text: 'Businesses and readers can request corrections or claim a profile. We check the requested change against public sources and update the page when confirmed.' },
+      ],
+      methodologyEyebrow: 'Methodology',
+      methodologyTitle: 'What we check.',
+      methodology: [
+        'Business name, address and contact details are checked against public listings and the business website where available.',
+        'Ratings and review counts are attributed to Google and are not presented as our own reviews.',
+        'Featured partner profiles are paid placements clearly labelled as partners and do not change the editorial order of guides.',
+        'Market ranges and price guidance are indicative, not a formal valuation or offer.',
+        'We link to primary sources where possible and date the last review on guide pages.',
+        'We remove or correct profiles we cannot verify after a reasonable request.',
+      ],
+      independenceEyebrow: 'Editorial independence',
+      independenceTitle: 'Written for readers, not advertisers.',
+      independenceP1: 'Our location guides and category comparisons are written for readers, not advertisers. A business cannot buy a better rating, a false “verified” badge or a favourable description.',
+      independenceP2: 'Featured partner profiles are clearly labelled paid placements kept separate from editorial recommendations. If we accept a paid collaboration, it will be clear on the page and will not change the underlying market guidance.',
+      independenceP3: 'Prices, fees and availability change. Every guide shows a review date, and we correct material errors when brought to our attention.',
+      businessEyebrow: 'For businesses',
+      businessTitle: 'For businesses',
+      businessText: 'If you provide real estate or property services in Samana province, you can request details about a featured partner profile. Send us your business name, address, phone, website, opening hours, service category and the locations you cover.',
+      businessBullets: [
+        'Featured profile with contact details, services and a map',
+        'Placement on relevant location, category and directory pages',
+        'The ability to request corrections when details change',
+        'Clearly labelled as a featured partner',
+      ],
+      businessCta: 'Request details',
+      buyerEyebrow: 'For buyers & investors',
+      buyerTitle: 'For buyers & investors',
+      buyerText: 'Start with the location guide for the area you are targeting, then compare providers in the relevant category. Ask each business for recent transactions, a written fee schedule and references from clients with similar requirements.',
+      buyerLinks: [
+        { label: 'Location guides', path: '/locations/' },
+        { label: 'Service categories', path: '/categories/' },
+        { label: 'Practical guides', path: '/guides/' },
+      ],
+      buyerNote: 'Nothing on this site is legal, tax or investment advice. Always use an independent attorney and verify title, survey and zoning before transferring funds.',
+      contactEyebrow: 'Contact',
+      contactTitle: 'Corrections, requests and questions.',
+      contactText: 'We are a small independent publisher based in Samana province. Email is the fastest way to reach us for corrections, partner requests or partnership questions.',
+      responseTime: 'Typical response time: 2–3 business days.',
+      contactArea: 'Service area',
+      contactAreaValue: 'Samana province, Dominican Republic',
+      contactLocations: 'Locations',
+      contactReviewed: 'Content last reviewed',
+      contactCorrections: 'Corrections',
+      contactReport: 'Report a profile issue →',
+      contactEmail: business.leadEmail,
+      faqEyebrow: 'About the directory: FAQ',
+      faqTitle: 'How this directory works.',
+      faqNote: `Last reviewed ${business.contentUpdated}. See also our privacy policy and terms of use.`,
+      ctaTitle: 'Join the directory.',
+      ctaText: 'Request details about a featured partner profile for your real estate business in Samaná.',
+      ctaPrimary: 'Request details',
+      ctaSecondary: 'or view featured partners →',
+      faqs: [
+        { q: 'Is Samana Real Estate Hub a real estate agency?', a: 'No. We are an independent directory and local guide. We do not list properties for sale, represent buyers or sellers, negotiate transactions or hold client funds. We publish guides and profiles so you can compare providers and contact them directly.' },
+        { q: 'How are businesses selected for the directory?', a: 'We publish featured partner profiles for businesses that provide real estate or property services in Samaná province and have a verifiable public presence. Inclusion is not an endorsement. We prioritise complete profiles with a clear location, service category and contact details.' },
+        { q: 'Do you charge businesses to be listed?', a: 'Featured partner profiles are paid placements, always labelled as partners. Editorial guides, comparisons and market ranges remain independent from advertising.' },
+        { q: 'How do you handle reviews and ratings?', a: 'Ratings and review counts shown on profiles come from public Google review data and are attributed to Google. We do not write or edit reviews. Always read a range of reviews and ask for references directly.' },
+        { q: 'Can I correct or claim a business profile?', a: 'Yes. Email us with the profile URL, the change you are requesting and a source we can verify. Business owners can also ask to claim a profile so contact details and services can be kept up to date.' },
+        { q: 'Do you provide legal, tax or investment advice?', a: 'No. The guides are general information for buyers, sellers and investors. They are not legal, tax, accounting or investment advice. Property transactions in the Dominican Republic require independent legal due diligence.' },
+      ],
+    };
+
+const pageDescription = copy.metaDescription;
+const listingMailto = `mailto:${business.leadEmail}?subject=${encodeURIComponent(isEs ? 'Información sobre perfil de socio destacado' : 'Featured partner profile enquiry')}`;
+const correctionMailto = `mailto:${business.leadEmail}?subject=${encodeURIComponent(isEs ? 'Corrección o reclamo de perfil' : 'Profile correction or claim')}`;
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Nosotros' : 'About', url: localizePath('/about/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={pageDescription}
+  canonical="/about/"
+  locale={locale}
+  ogImage="/og/default.jpg"
+  ogImageAlt={`${business.name} — ${isEs ? 'guía local independiente' : 'independent local guide'}`}
+  keywords={['Samana Real Estate Hub', 'about Samana real estate directory', 'real estate directory Dominican Republic']}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <FAQPageJsonLd faqs={copy.faqs} />
+    <WebPageJsonLd
+      type="AboutPage"
+      name={copy.metaTitle}
+      description={pageDescription}
+      url="/about/"
+      primaryImage="/og/default.jpg"
+      about="Samana Real Estate Hub"
+    />
+  </Fragment>
+
+  <HeroImage image="/images/home/hero.jpg" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{isEs ? 'Nosotros' : 'About'}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {copy.heroTitleA}{' '}<span class="italic text-[#e6cf9f]">{copy.heroTitleAccent}</span>
+    </Fragment>
+    <Fragment slot="subtitle">{copy.heroSubtitle}</Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <div class="eyebrow">{copy.whatEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.6rem]">{copy.whatTitle}</h2>
+        <div class="prose-content mt-2">
+          <p set:html={copy.whatP1} />
+          <p>{copy.whatP2}</p>
+          <p>{copy.whatP3}</p>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <StatLedger items={copy.stats} columns={2} />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <SectionHeading eyebrow={copy.processEyebrow} title={copy.processTitle} description={copy.processDesc} />
+      <div class="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+        {copy.process.map((step, index) => (
+          <div class="border-t border-ink/15 pt-6">
+            <div class="font-display text-5xl font-medium leading-none text-accent/70">{String(index + 1).padStart(2, '0')}</div>
+            <h3 class="mt-6 font-display text-2xl font-medium leading-snug tracking-tight text-ink">{step.title}</h3>
+            <p class="mt-3 text-[15px] leading-relaxed text-ink/60">{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="eyebrow">{copy.methodologyEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">{copy.methodologyTitle}</h2>
+        <ul class="mt-6 space-y-3.5">
+          {copy.methodology.map((item) => (
+            <li class="flex items-start gap-3 border-b border-ink/10 pb-3.5 text-[15px] leading-relaxed text-ink/70 last:border-0">
+              <span class="mt-0.5 text-accent" aria-hidden="true">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="rounded-2xl bg-brand-soft p-7 md:p-9">
+        <div class="eyebrow">{copy.independenceEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">{copy.independenceTitle}</h2>
+        <div class="prose-content mt-2 text-sm">
+          <p>{copy.independenceP1}</p>
+          <p>{copy.independenceP2}</p>
+          <p>{copy.independenceP3}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl bg-brand-ink p-7 text-white md:p-9">
+          <div class="eyebrow-light">{copy.businessEyebrow}</div>
+          <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">{copy.businessTitle}</h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-white/70">{copy.businessText}</p>
+          <ul class="mt-5 space-y-2.5 text-sm text-white/70">
+            {copy.businessBullets.map((item) => (
+              <li class="flex items-start gap-2.5"><span class="text-accent">✓</span> {item}</li>
+            ))}
+          </ul>
+          <a href={listingMailto} class="btn-accent mt-6">{copy.businessCta}</a>
+        </div>
+
+        <div class="rounded-2xl bg-accent-soft p-7 md:p-9">
+          <div class="eyebrow">{copy.buyerEyebrow}</div>
+          <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">{copy.buyerTitle}</h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-ink/70">{copy.buyerText}</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            {copy.buyerLinks.map((link) => (
+              <a href={localizePath(link.path, locale)} class="rounded-full border border-ink/15 bg-white/70 px-4 py-2 text-xs font-semibold text-ink/75 transition-colors hover:border-brand/40 hover:bg-white hover:text-brand">
+                {link.label}
+              </a>
+            ))}
+          </div>
+          <p class="mt-5 text-xs leading-relaxed text-ink/50">{copy.buyerNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-6">
+        <div class="eyebrow">{copy.contactEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">{copy.contactTitle}</h2>
+        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/65">{copy.contactText}</p>
+        <a href={`mailto:${copy.contactEmail}`} class="mt-6 inline-block break-all font-display text-2xl font-medium text-brand transition-colors hover:text-accent-dark md:text-3xl">
+          {copy.contactEmail}
+        </a>
+        <p class="mt-2 text-xs text-ink/45">{copy.responseTime}</p>
+      </div>
+      <div class="lg:col-span-6">
+        <div class="rounded-2xl border border-ink/10 bg-white p-6 md:p-8">
+          <dl class="space-y-4 text-sm">
+            <div class="border-b border-ink/10 pb-4">
+              <dt class="field-label">{copy.contactArea}</dt>
+              <dd class="mt-1.5 text-ink/75">{copy.contactAreaValue}</dd>
+            </div>
+            <div class="border-b border-ink/10 pb-4">
+              <dt class="field-label">{copy.contactLocations}</dt>
+              <dd class="mt-1.5 text-ink/75">{locations.map((loc) => loc.name).join(' · ')}</dd>
+            </div>
+            <div class="border-b border-ink/10 pb-4">
+              <dt class="field-label">{copy.contactReviewed}</dt>
+              <dd class="mt-1.5 text-ink/75">{business.contentUpdated}</dd>
+            </div>
+            <div>
+              <dt class="field-label">{copy.contactCorrections}</dt>
+              <dd class="mt-1.5">
+                <a href={correctionMailto} class="font-semibold text-brand hover:underline">{copy.contactReport}</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FaqSection eyebrow={copy.faqEyebrow} title={copy.faqTitle} faqs={copy.faqs} note={copy.faqNote} />
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={isEs ? 'Para negocios locales' : 'For local businesses'}
+    title={copy.ctaTitle}
+    text={copy.ctaText}
+    primaryLabel={copy.ctaPrimary}
+    primaryHref={listingMailto}
+    secondaryLabel={copy.ctaSecondary}
+    secondaryHref={localizePath('/listings/', locale)}
+  />
+</BaseLayout>

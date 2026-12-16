@@ -1,0 +1,49 @@
+---
+import { getPartnerListings } from '../../data/partners';
+import ListingCard from '../shared/ListingCard.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const partners = getPartnerListings();
+if (partners.length === 0) return;
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Agencias destacadas',
+        title: 'Socios locales verificados.',
+        description:
+          'Agencias y agentes que han elegido formar parte del directorio con perfil destacado. Cada ficha incluye contacto directo, servicios, horario y mapa.',
+        link: `Ver todos los socios destacados`,
+        note: 'Los perfiles destacados son socios de pago. La inclusión no cambia el orden editorial de las guías ni de las recomendaciones independientes.',
+      }
+    : {
+        eyebrow: 'Featured agencies',
+        title: 'Featured local partners.',
+        description:
+          'Agencies and agents that have chosen a featured profile in the directory. Each profile includes direct contact details, services, hours and a map.',
+        link: 'View all featured partners',
+        note: 'Featured profiles are paying partners. Inclusion does not change the editorial order of guides or independent guidance.',
+      };
+---
+
+<section class="border-y border-ink/10 bg-white">
+  <div class="container-x section-y">
+    <SectionHeading
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      description={copy.description}
+      linkHref={localizePath('/listings/', locale)}
+      linkLabel={copy.link}
+    />
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {partners.map((listing) => <ListingCard listing={listing} locale={locale} />)}
+    </div>
+    <p class="mt-6 max-w-3xl text-xs leading-relaxed text-ink/45">{copy.note}</p>
+  </div>
+</section>

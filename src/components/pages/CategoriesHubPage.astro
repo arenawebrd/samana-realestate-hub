@@ -1,0 +1,424 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCategories, getLocations, googleCategoriesBySlug } from '../../i18n/data';
+import { getPartnerListings, getPartnerListingsByCategory } from '../../data/partners';
+import { business } from '../../data/business';
+import HeroImage from '../shared/HeroImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import StatLedger from '../shared/StatLedger.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import IntentPicker from '../shared/IntentPicker.astro';
+import RelatedGuides from '../shared/RelatedGuides.astro';
+import CategoryIcon from '../shared/CategoryIcon.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { absoluteUrl, truncate } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const categories = getCategories(locale);
+const locations = getLocations(locale);
+const partners = getPartnerListings();
+const categoriesWithCounts = categories
+  .map((cat) => ({ ...cat, count: getPartnerListingsByCategory(cat.slug).length }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+const copy = isEs
+  ? {
+      metaTitle: 'Categorías de servicios inmobiliarios en Samaná — guías y socios locales',
+      metaDescription: truncate(
+        `Explora ${categories.length} categorías de servicios inmobiliarios en la provincia de Samaná. Compara agencias, agentes, promotoras, administradores, abogados y más.`,
+        160,
+      ),
+      keywords: ['servicios inmobiliarios Samaná', 'agencias inmobiliarias Samaná', 'administración propiedades Samaná', 'abogados inmobiliarios Samaná', 'constructores Samaná'],
+      heroAlt: 'Servicios inmobiliarios en Samaná, República Dominicana',
+      heroEyebrow: 'Categorías de servicio',
+      heroTitleA: 'Servicios inmobiliarios',
+      heroTitleAccent: 'por categoría',
+      heroSubtitle: `Compara ${categories.length} categorías de profesionales inmobiliarios en ${locations.length} zonas de la provincia de Samaná, desde agencias y abogados hasta constructores y administradores.`,
+      introEyebrow: 'Sabe a quién necesitas',
+      introTitle: 'Encuentra al profesional adecuado para tu objetivo.',
+      introP1: 'Comprar, vender, alquilar o desarrollar propiedad en Samaná implica varios profesionales distintos. Un agente o agencia ayuda a encontrar y negociar una propiedad; un abogado independiente verifica el título y coordina el cierre; un administrador o empresa de alquiler vacacional cuida el activo después; y tasadores, consultores y constructores apoyan la valuación, estrategia y obra.',
+      introP2: 'Las categorías explican qué hace cada tipo de proveedor, qué suele cobrar y cómo elegirlo. Cada categoría enlaza con páginas por zona y socios destacados.',
+      stats: [
+        { value: String(categories.length), label: 'Categorías de servicio' },
+        { value: String(locations.length), label: 'Zonas cubiertas' },
+        { value: String(locations.length * categories.length), label: 'Páginas zona × servicio' },
+        { value: String(partners.length), label: 'Socios destacados' },
+      ],
+      cardsEyebrow: 'Guías de categoría',
+      cardsTitle: 'Todas las categorías de servicio.',
+      cardsText: 'Cada categoría incluye guía local, servicios esperados, checklist de selección, preguntas frecuentes y socios destacados.',
+      profiles: 'socios',
+      guide: 'Guía',
+      available: 'Disponible en',
+      locationsWord: 'zonas',
+      explore: 'Explorar',
+      guidesEyebrow: '¿Qué servicio necesito?',
+      guidesTitle: 'Empieza por tu objetivo inmobiliario.',
+      guidesText: 'La mayoría de compradores y propietarios necesita dos o tres profesionales complementarios, no solo uno.',
+      popularEyebrow: 'Búsquedas locales populares',
+      popular: [
+        { label: 'Agencias en Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+        { label: 'Agentes en Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+        { label: 'Administración de propiedades en Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+        { label: 'Alquiler vacacional en Las Galeras', path: '/locations/las-galeras/vacation-home-rental/' },
+        { label: 'Abogados en Samaná', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+        { label: 'Constructores en Samaná', path: '/locations/santa-barbara-de-samana/home-builder/' },
+      ],
+      faqEyebrow: 'Preguntas sobre servicios',
+      faqTitle: 'Elegir un profesional inmobiliario en Samaná.',
+      faqDescription: 'Qué profesional contratar primero, si necesitas agente y abogado, costos habituales y compra remota.',
+      faqNote: `Última revisión ${business.contentUpdated}. Honorarios y normas cambian; confirma detalles con un proveedor local cualificado.`,
+      faqs: [
+        { q: '¿Qué profesional inmobiliario debo contratar primero en Samaná?', a: 'Para una compra, empieza con un abogado independiente y un agente o agencia local con transacciones comparables recientes. El abogado verifica título, deslinde y zonificación; el agente ayuda con búsqueda, precios y negociación. Añade tasador o topógrafo si necesitas opinión de valor o confirmación de linderos.' },
+        { q: '¿Necesito agente y abogado?', a: 'Sí, en la mayoría de operaciones. El agente o agencia gestiona la parte comercial: búsqueda, visitas, precios y negociación. Un abogado independiente gestiona la parte legal: título, contrato, cierre y registro. Separar profesionales reduce conflictos de interés.' },
+        { q: '¿Cuánto cuestan los servicios inmobiliarios en Samaná?', a: 'Varía por categoría y operación. La comisión de agencia suele pagarla el vendedor y es negociable. Los honorarios legales de una compra residencial estándar suelen situarse entre US$500 y US$1,500 más impuestos y registro. La administración suele costar 8%–15% del alquiler mensual o 20%–30% de ingresos brutos en alquiler corto. Pide siempre una tarifa por escrito.' },
+        { q: '¿Puedo contratar un profesional a distancia desde el extranjero?', a: 'Sí, pero conviene mantener asesoría local independiente. Pide recorridos en video, alcances escritos, referencias y un plan de comunicación claro. Un poder notarial puede usarse para el cierre si está bien otorgado, apostillado o legalizado y aceptado por notario y registro.' },
+      ],
+      ctaEyebrow: 'Añade tu negocio',
+      ctaTitle: 'Haz que te encuentren en tu categoría.',
+      ctaText: 'Únete al directorio y llega a compradores, vendedores e inversores que buscan tu servicio en la provincia de Samaná.',
+      ctaPrimary: 'Publica tu negocio',
+      ctaSecondary: 'o ver agencias destacadas →',
+      serviceGuides: [
+        { title: 'Estoy comprando o vendiendo una propiedad', text: 'Empieza con una agencia o agente independiente y añade un abogado para revisión de título y un topógrafo o tasador para verificación independiente.', links: [ { label: 'Agencias inmobiliarias', slug: 'real-estate-agency' }, { label: 'Agentes inmobiliarios', slug: 'real-estate-agent' }, { label: 'Abogados inmobiliarios', slug: 'real-estate-attorney' } ] },
+        { title: 'Quiero ingresos por alquiler', text: 'Usa una empresa de alquiler vacacional o administración para precios, huéspedes, mantenimiento e informes. Evalúa ingresos netos, no solo rentabilidad bruta proyectada.', links: [ { label: 'Alquiler vacacional', slug: 'vacation-home-rental' }, { label: 'Administración de propiedades', slug: 'property-management' }, { label: 'Complejos de apartamentos', slug: 'apartment-complex' } ] },
+        { title: 'Estoy desarrollando o construyendo', text: 'Combina promotora o constructor con consultor, arquitecto y abogado. Verifica permisos, título, aprobaciones ambientales y hitos de pago desde el inicio.', links: [ { label: 'Promotoras inmobiliarias', slug: 'real-estate-developer' }, { label: 'Constructores de viviendas', slug: 'home-builder' }, { label: 'Consultores inmobiliarios', slug: 'real-estate-consultant' } ] },
+        { title: 'Necesito una valuación independiente', text: 'Usa un tasador autorizado para financiamiento, sucesión, seguro o segunda opinión antes de comprar. Pide informe escrito con comparables y supuestos.', links: [ { label: 'Tasadores inmobiliarios', slug: 'real-estate-appraiser' }, { label: 'Consultores inmobiliarios', slug: 'real-estate-consultant' }, { label: 'Abogados inmobiliarios', slug: 'real-estate-attorney' } ] },
+      ],
+    }
+  : {
+      metaTitle: 'Real estate service categories in Samana — directory and guides',
+      metaDescription: truncate(
+        `Browse ${categories.length} categories of real estate services in Samana province. Compare agencies, agents, developers, property managers, attorneys and more.`,
+        160,
+      ),
+      keywords: ['Samana real estate services', 'real estate agencies Samana', 'property management Samana', 'real estate attorneys Samana', 'home builders Samana'],
+      heroAlt: 'Real estate services in Samana, Dominican Republic',
+      heroEyebrow: 'Service categories',
+      heroTitleA: 'Real estate services',
+      heroTitleAccent: 'by category',
+      heroSubtitle: `Compare ${categories.length} categories of real estate professionals across ${locations.length} locations in Samaná province, from agencies and attorneys to builders and property managers.`,
+      introEyebrow: 'Know who you need',
+      introTitle: 'Find the right professional for your property goal.',
+      introP1: 'Buying, selling, renting or developing property in Samana involves several different professionals. An agent or agency helps you find and negotiate a property. An independent attorney verifies title and handles closing. A property manager or vacation rental company looks after the asset once you own it, while appraisers, consultants and builders support valuation, strategy and construction.',
+      introP2: 'The categories below explain what each type of provider does, what they typically charge and how to choose one. Every category links to location-specific pages with featured partners.',
+      stats: [
+        { value: String(categories.length), label: 'Service categories' },
+        { value: String(locations.length), label: 'Locations covered' },
+        { value: String(locations.length * categories.length), label: 'Area × service pages' },
+        { value: String(partners.length), label: 'Featured partners' },
+      ],
+      cardsEyebrow: 'Category guides',
+      cardsTitle: 'All service categories.',
+      cardsText: 'Each category includes a local guide, services checklist, FAQs and featured partners across the province.',
+      profiles: 'partners',
+      guide: 'Guide',
+      available: 'Available in',
+      locationsWord: 'locations',
+      explore: 'Explore',
+      guidesEyebrow: 'Which service do I need?',
+      guidesTitle: 'Start with your property goal.',
+      guidesText: 'Most buyers and owners need two or three complementary professionals rather than just one.',
+      popularEyebrow: 'Popular local searches',
+      popular: [
+        { label: 'Agencies in Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+        { label: 'Agents in Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+        { label: 'Property management in Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+        { label: 'Vacation rentals in Las Galeras', path: '/locations/las-galeras/vacation-home-rental/' },
+        { label: 'Attorneys in Samaná', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+        { label: 'Home builders in Samaná', path: '/locations/santa-barbara-de-samana/home-builder/' },
+      ],
+      faqEyebrow: 'Services FAQ',
+      faqTitle: 'Choosing a real estate professional in Samaná.',
+      faqDescription: 'Who to hire first, whether you need both an agent and an attorney, typical costs and buying remotely.',
+      faqNote: `Last reviewed ${business.contentUpdated}. Fees and regulations can change; confirm details directly with a qualified local provider.`,
+      faqs: [
+        { q: 'Which real estate professional should I hire first in Samana?', a: 'For a purchase, start with an independent attorney and a local agent or agency who can show recent comparable transactions. The attorney should verify the title, survey and zoning; the agent helps with property search, pricing and negotiation. Add an appraiser or surveyor if you need an independent opinion of value.' },
+        { q: 'Do I need both an agent and an attorney?', a: 'Yes, in most transactions. An agent or agency handles the commercial side: search, viewings, pricing and negotiation. An independent attorney handles the legal side: title search, contract review, closing and registration. Using separate professionals reduces conflicts of interest.' },
+        { q: 'How much do real estate services cost in Samana?', a: 'Costs vary by category and transaction. Agency commission is usually paid by the seller and is often negotiable. Legal fees for a standard residential purchase commonly fall in the US$500–$1,500 range plus taxes and registration. Property management is typically 8–15% of rent for long-term rentals and 20–30% of gross income for short-term rentals. Always request a written fee schedule.' },
+        { q: 'Can I hire a professional remotely from abroad?', a: 'Yes, but you should still use independent local advice. Ask for video walkthroughs, written scopes, references and a clear communication schedule. A power of attorney can be used for closing if properly executed, apostilled or legalised and accepted by the notary and registry.' },
+      ],
+      ctaEyebrow: 'Add your business',
+      ctaTitle: 'Get discovered in your category.',
+      ctaText: 'Join the directory and reach buyers, sellers and investors searching for your service across Samaná province.',
+      ctaPrimary: 'List your business',
+      ctaSecondary: 'or view featured partners →',
+      serviceGuides: [
+        { title: 'I am buying or selling a property', text: 'Start with a real estate agency or independent agent, then add an attorney for title checks and a surveyor or appraiser for independent verification.', links: [ { label: 'Real estate agencies', slug: 'real-estate-agency' }, { label: 'Real estate agents', slug: 'real-estate-agent' }, { label: 'Real estate attorneys', slug: 'real-estate-attorney' } ] },
+        { title: 'I want rental income', text: 'Use a vacation rental or property management company to handle pricing, guests, maintenance and reporting. Underwrite net income, not projected gross yield.', links: [ { label: 'Vacation home rentals', slug: 'vacation-home-rental' }, { label: 'Property management', slug: 'property-management' }, { label: 'Apartment complexes', slug: 'apartment-complex' } ] },
+        { title: 'I am developing or building', text: 'Combine a developer or home builder with a consultant, architect and attorney. Verify permits, title, environmental approvals and payment milestones early.', links: [ { label: 'Real estate developers', slug: 'real-estate-developer' }, { label: 'Home builders', slug: 'home-builder' }, { label: 'Real estate consultants', slug: 'real-estate-consultant' } ] },
+        { title: 'I need an independent valuation', text: 'Use a licensed appraiser for financing, probate, insurance or a second opinion before buying. Ask for a written report with comparable sales and assumptions.', links: [ { label: 'Real estate appraisers', slug: 'real-estate-appraiser' }, { label: 'Real estate consultants', slug: 'real-estate-consultant' }, { label: 'Real estate attorneys', slug: 'real-estate-attorney' } ] },
+      ],
+    };
+
+
+const extra = isEs
+  ? {
+      heroCtaPrimary: 'Te conectamos gratis',
+      heroCtaSecondary: 'Ver agencias destacadas',
+      costEyebrow: 'Costos orientativos',
+      costTitle: '¿Cuánto cuestan los servicios inmobiliarios en Samaná?',
+      costText: 'Rangos habituales que conviene tener presentes antes de pedir presupuesto. Son orientativos y siempre debes confirmar honorarios por escrito.',
+      costs: [
+        { label: 'Comisión de agencia', value: '3% – 6%', note: 'Del precio de venta; normalmente la paga el vendedor y es negociable.' },
+        { label: 'Honorarios legales', value: 'US$500 – $1,500', note: 'Compra residencial estándar, más impuestos y registro.' },
+        { label: 'Administración de alquiler', value: '8% – 15%', note: 'Del alquiler mensual a largo plazo; puede haber tarifa mínima.' },
+        { label: 'Gestión de alquiler vacacional', value: '20% – 30%', note: 'De los ingresos brutos; limpieza y mantenimiento pueden cobrarse aparte.' },
+      ],
+      costNote: 'Solo orientativo. Los honorarios varían según servicio, tipo de propiedad y complejidad. Solicita siempre un presupuesto escrito.',
+      pickerEyebrow: 'Orientación gratuita',
+      pickerTitle: '¿No sabes qué profesional necesitas?',
+      pickerText: 'Elige tu intención y te llevamos al formulario con el contexto adecuado. Sin datos personales todavía.',
+    }
+  : {
+      heroCtaPrimary: 'Get matched free',
+      heroCtaSecondary: 'View featured partners',
+      costEyebrow: 'Typical costs',
+      costTitle: 'What do real estate services cost in Samaná?',
+      costText: 'Usual ranges worth keeping in mind before you request a quote. They are indicative — always confirm fees in writing.',
+      costs: [
+        { label: 'Agency commission', value: '3% – 6%', note: 'Of the sale price; usually paid by the seller and negotiable.' },
+        { label: 'Legal fees', value: 'US$500 – $1,500', note: 'Standard residential purchase, plus taxes and registration.' },
+        { label: 'Long-term property management', value: '8% – 15%', note: 'Of monthly rent; a minimum fee may apply.' },
+        { label: 'Vacation rental management', value: '20% – 30%', note: 'Of gross income; cleaning and maintenance may be billed separately.' },
+      ],
+      costNote: 'Indicative only. Fees vary by service, property type and complexity. Always request a written quote.',
+      pickerEyebrow: 'Free local guidance',
+      pickerTitle: 'Not sure which professional you need?',
+      pickerText: 'Choose your intent and we will take you to the form with the right context. No personal details yet.',
+    };
+
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Servicios' : 'Services', url: localizePath('/categories/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  canonical="/categories/"
+  locale={locale}
+  ogImage="/images/home/hero.jpg"
+  ogImageAlt={copy.heroAlt}
+  keywords={copy.keywords}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <FAQPageJsonLd faqs={copy.faqs} />
+    <ItemListJsonLd
+      name={isEs ? 'Categorías de servicios inmobiliarios en Samaná' : 'Real estate service categories in Samana'}
+      description={isEs ? 'Categorías de profesionales y servicios inmobiliarios en Samaná.' : 'Categories of real estate professionals and property services covered in Samana province.'}
+      items={categoriesWithCounts.map((cat) => ({
+        name: cat.name,
+        url: absoluteUrl(localizePath(`/categories/${cat.slug}/`, locale)),
+      }))}
+    />
+    <WebPageJsonLd
+      name={copy.metaTitle}
+      description={copy.metaDescription}
+      url="/categories/"
+      primaryImage="/images/home/hero.jpg"
+      about={isEs ? 'Categorías de servicios inmobiliarios en Samaná' : 'Real estate service categories in Samana, Dominican Republic'}
+    />
+  </Fragment>
+
+  <HeroImage image="/images/home/hero.jpg" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{isEs ? 'Servicios' : 'Services'}</span>
+    </Fragment>
+    <Fragment slot="title">
+      {copy.heroTitleA}{' '}<span class="italic text-[#e6cf9f]">{copy.heroTitleAccent}</span>
+    </Fragment>
+    <Fragment slot="subtitle">{copy.heroSubtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localizePath('/get-matched/', locale)} class="btn-accent">{extra.heroCtaPrimary} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/listings/', locale)} class="btn-light">{extra.heroCtaSecondary} <span aria-hidden="true">→</span></a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <div class="eyebrow">{copy.introEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.6rem]">
+          {copy.introTitle}
+        </h2>
+        <div class="prose-content mt-2">
+          <p>{copy.introP1}</p>
+          <p>{copy.introP2}</p>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <StatLedger items={copy.stats} columns={2} />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <SectionHeading eyebrow={copy.cardsEyebrow} title={copy.cardsTitle} description={copy.cardsText} />
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {categoriesWithCounts.map((cat) => (
+          <a
+            href={localizePath(`/categories/${cat.slug}/`, locale)}
+            class="group flex flex-col rounded-2xl border border-ink/10 bg-paper/40 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-white hover:shadow-card"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <span class="grid h-11 w-11 place-items-center rounded-full bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                <CategoryIcon slug={cat.slug} />
+              </span>
+              <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
+                {cat.count > 0 ? `${cat.count} ${copy.profiles}` : copy.guide}
+              </span>
+            </div>
+            <h3 class="mt-5 font-display text-[1.6rem] font-medium leading-tight tracking-tight text-ink transition-colors group-hover:text-brand">
+              {cat.name}
+            </h3>
+            <div class="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">
+              {cat.classificationEn}
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-ink/60">{cat.tagline}</p>
+            <ul class="mt-4 space-y-1.5 text-[13px] text-ink/55">
+              {cat.typicalServices.slice(0, 3).map((service) => (
+                <li class="flex items-start gap-2">
+                  <span class="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span>{service}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {googleCategoriesBySlug[cat.slug]?.slice(0, 2).map((item) => (
+                <span class="rounded-full bg-ink/5 px-2 py-0.5 text-[10px] text-ink/45">{item}</span>
+              ))}
+            </div>
+            <div class="mt-auto pt-6">
+              <div class="flex items-center justify-between border-t border-ink/10 pt-4 text-xs">
+                <span class="text-ink/45">{copy.available} {locations.length} {copy.locationsWord}</span>
+                <span class="font-semibold text-brand transition-transform group-hover:translate-x-0.5">{copy.explore} →</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-20 border-t border-ink/10 pt-12">
+        <div class="eyebrow">{extra.costEyebrow}</div>
+        <h2 class="mt-4 max-w-2xl font-display text-[1.9rem] font-medium leading-[1.08] tracking-tightest md:text-[2.4rem]">
+          {extra.costTitle}
+        </h2>
+        <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink/60">{extra.costText}</p>
+        <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {extra.costs.map((cost) => (
+            <div class="rounded-2xl border border-ink/10 bg-paper/50 p-5">
+              <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">{cost.label}</div>
+              <div class="mt-2 font-display text-3xl font-medium leading-none text-brand">{cost.value}</div>
+              <p class="mt-3 text-xs leading-relaxed text-ink/55">{cost.note}</p>
+            </div>
+          ))}
+        </div>
+        <p class="mt-4 text-xs leading-relaxed text-ink/45">{extra.costNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <SectionHeading eyebrow={copy.guidesEyebrow} title={copy.guidesTitle} description={copy.guidesText} />
+    <div class="mt-10 grid gap-x-12 sm:grid-cols-2">
+      {copy.serviceGuides.map((guide) => (
+        <div class="border-t border-ink/15 py-7">
+          <h3 class="font-display text-2xl font-medium leading-snug tracking-tight text-ink">{guide.title}</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-ink/60">{guide.text}</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            {guide.links.map((link) => (
+              <a href={localizePath(`/categories/${link.slug}/`, locale)} class="chip">{link.label}</a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="mt-14 border-t border-ink/10 pt-10">
+      <div class="eyebrow">{copy.popularEyebrow}</div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        {copy.popular.map((item) => (
+          <a href={localizePath(item.path, locale)} class="chip">{item.label}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="lg:col-span-5">
+          <div class="eyebrow">{extra.pickerEyebrow}</div>
+          <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+            {isEs ? 'Encuentra al profesional adecuado sin perder tiempo.' : 'Find the right professional without wasting time.'}
+          </h2>
+          <p class="mt-4 max-w-md text-[15px] leading-relaxed text-ink/60">
+            {isEs ? 'Te conectamos gratis con una agencia o especialista local que realmente atiende tu zona y tipo de operación.' : 'We connect you free with a local agency or specialist that actually serves your area and type of transaction.'}
+          </p>
+          <ul class="mt-6 space-y-2.5">
+            <li class="flex items-start gap-2.5 text-sm text-ink/65"><span class="text-accent">✓</span> {isEs ? 'Sin costo y sin compromiso' : 'Free and with no obligation'}</li>
+            <li class="flex items-start gap-2.5 text-sm text-ink/65"><span class="text-accent">✓</span> {isEs ? 'Solo compartimos tus datos con profesionales relevantes' : 'We only share your details with relevant professionals'}</li>
+            <li class="flex items-start gap-2.5 text-sm text-ink/65"><span class="text-accent">✓</span> {isEs ? 'Respuesta habitual en 2–3 días hábiles' : 'Typical reply within 2–3 business days'}</li>
+          </ul>
+          <div class="mt-6 flex flex-wrap gap-2">
+            {copy.popular.slice(0, 4).map((item) => (
+              <a href={localizePath(item.path, locale)} class="chip">{item.label}</a>
+            ))}
+          </div>
+        </div>
+        <div class="lg:col-span-7">
+          <IntentPicker
+            locale={locale}
+            tone="light"
+            eyebrow={extra.pickerEyebrow}
+            title={extra.pickerTitle}
+            text={extra.pickerText}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <RelatedGuides
+    locale={locale}
+    slugs={['buying-property-in-samana-guide', 'cost-of-buying-property-dominican-republic', 'selling-a-property-in-samana']}
+    eyebrow={isEs ? 'Guías prácticas' : 'Practical guides'}
+    title={isEs ? 'Entiende costos y proceso antes de contratar.' : 'Understand costs and process before you hire.'}
+  />
+
+  <FaqSection
+    eyebrow={copy.faqEyebrow}
+    title={copy.faqTitle}
+    description={copy.faqDescription}
+    faqs={copy.faqs}
+    note={copy.faqNote}
+  />
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={copy.ctaEyebrow}
+    title={copy.ctaTitle}
+    text={copy.ctaText}
+    primaryLabel={copy.ctaPrimary}
+    primaryHref={localizePath('/list-your-business/', locale)}
+    secondaryLabel={copy.ctaSecondary}
+    secondaryHref={localizePath('/listings/', locale)}
+  />
+</BaseLayout>

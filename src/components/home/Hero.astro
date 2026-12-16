@@ -1,86 +1,217 @@
 ---
-import { business } from '../../data/business';
-import { locations } from '../../data/locations';
-import HeroImage from '../shared/HeroImage.astro';
+import { getLocations, getCategories } from '../../i18n/data';
+import { getPartnerListings } from '../../data/partners';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const partners = getPartnerListings();
+const rated = partners.filter((item) => item.rating > 0);
+const avgRating =
+  rated.length > 0
+    ? rated.reduce((sum, item) => sum + item.rating, 0) / rated.length
+    : 4.9;
+
+const isEs = locale === 'es';
+const copy = isEs
+  ? {
+      eyebrow: `Guía inmobiliaria independiente · ${locations.length} zonas · ${categories.length} servicios`,
+      titleTop: 'Encuentra la',
+      titleMiddle: 'agencia local',
+      titleBottom: 'adecuada en',
+      titleAccent: 'Samaná',
+      subtitle:
+        'Deja de adivinar. Conectamos compradores, vendedores y propietarios con agencias locales destacadas en toda la península. Gratis, independiente y sin compromiso.',
+      primaryCta: 'Te conectamos gratis',
+      secondaryCta: 'Ver agencias destacadas',
+      trust: [
+        'Sin costo para compradores, vendedores y propietarios',
+        'Atención en inglés y español',
+        'Cobertura en toda la provincia de Samaná',
+      ],
+      startEyebrow: 'Empieza aquí',
+      startTitle: '¿Con qué necesitas ayuda?',
+      startText: 'Elige una opción. Aún no necesitas dejar tus datos.',
+      somethingElse: '¿Necesitas algo más? Cuéntanoslo',
+      noDetails: 'Sin datos personales por ahora',
+      free: 'Gratis',
+      noObligation: 'Sin compromiso',
+      formProof: `Valoración media ${avgRating.toFixed(1)}/5 de nuestros socios en Google`,
+    }
+  : {
+      eyebrow: `Independent real estate guide · ${locations.length} areas · ${categories.length} services`,
+      titleTop: 'Find the right',
+      titleMiddle: 'local agency',
+      titleBottom: 'in',
+      titleAccent: 'Samaná',
+      subtitle:
+        'Stop guessing. We connect buyers, sellers and property owners with featured local agencies across the peninsula — free, independent and with no obligation.',
+      primaryCta: 'Get matched free',
+      secondaryCta: 'Browse featured partners',
+      trust: [
+        'No cost to buyers, sellers and owners',
+        'English and Spanish support',
+        'Coverage across Samaná province',
+      ],
+      startEyebrow: 'Start here',
+      startTitle: 'What do you need help with?',
+      startText: 'Choose an option. No personal details needed yet.',
+      somethingElse: 'Something else? Tell us what you need',
+      noDetails: 'No personal details yet',
+      free: 'Free',
+      noObligation: 'No obligation',
+      formProof: `Average ${avgRating.toFixed(1)}/5 Google rating across featured partners`,
+    };
+
+const intents = [
+  {
+    param: 'buy',
+    label: isEs ? 'Comprar propiedad' : 'Buy property',
+    icon: '<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-7h6v7"/><path d="M3 21h18"/>',
+  },
+  {
+    param: 'sell',
+    label: isEs ? 'Vender propiedad' : 'Sell property',
+    icon: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/>',
+  },
+  {
+    param: 'rent',
+    label: isEs ? 'Alquilar propiedad' : 'Rent property',
+    icon: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.3-8.3 2.5 2.5-1.8 1.8 1.8 1.8-2.5 2.5-1.8-1.8-2 2"/>',
+  },
+  {
+    param: 'manage',
+    label: isEs ? 'Gestionar propiedad' : 'Manage property',
+    icon: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/>',
+  },
+  {
+    param: 'legal',
+    label: isEs ? 'Asesoría legal' : 'Legal or title help',
+    icon: '<path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 7l-3 6a3 3 0 0 0 6 0z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0z"/><path d="M8 21h8"/>',
+  },
+  {
+    param: 'valuation',
+    label: isEs ? 'Tasar propiedad' : 'Property valuation',
+    icon: '<path d="M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  },
+];
 ---
 
-<HeroImage
-  image="/images/home/hero.jpg"
-  alt="Beautiful beach in Samana, Dominican Republic"
-  height="lg"
-  overlay="dark"
->
-  <Fragment slot="title">
-    Find your perfect{" "}
-    <span class="inline-flex items-center">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#C9A84C"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="mx-1 inline-block h-[0.85em] w-auto -translate-y-0.5 md:mx-2"
-      >
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-      property
-    </span>
-    <br />
-    in Samana
-  </Fragment>
-  
-  <Fragment slot="subtitle">
-    The leading real estate directory in Samana province, Dominican Republic. 
-    Connect with agencies, agents, developers, and property services across {locations.length} locations.
-  </Fragment>
-  
-  <Fragment slot="actions">
-    <div class="flex flex-col items-center gap-4">
-      <div class="w-full max-w-2xl rounded-2xl border border-white/20 bg-white/10 p-2 shadow-card backdrop-blur-sm md:mt-4">
-        <div class="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
-          <div class="flex items-center gap-2 rounded-xl px-4 py-3 md:w-48 md:border-r md:border-white/20">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 14s5-4.5 5-8a5 5 0 1 0-10 0c0 3.5 5 8 5 8Z" stroke="white" stroke-width="1.5" />
-              <circle cx="8" cy="6" r="2" stroke="white" stroke-width="1.5" />
-            </svg>
-            <span class="text-sm font-semibold text-white">Samana, DR</span>
-          </div>
-          <div class="flex-1 px-4 py-3 text-left text-sm text-white/70">
-            What are you looking for?
-          </div>
-          <a href="/locations/" class="btn-accent w-full md:w-auto">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.5" />
-              <path d="M9 9l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-            Explore locations
+<section class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-brand-ink text-white">
+  <img
+    src="/images/home/hero.jpg"
+    alt={isEs ? 'Playa con palmeras y mar turquesa en Samaná, República Dominicana' : 'Palm-lined beach and turquoise sea in Samana, Dominican Republic'}
+    width="1880"
+    height="1253"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+  />
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,46,51,0.97)_0%,rgba(8,46,51,0.92)_34%,rgba(8,46,51,0.58)_64%,rgba(8,46,51,0.38)_100%)]"
+    aria-hidden="true"
+  />
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(8,46,51,0.6)_0%,rgba(8,46,51,0.04)_34%,rgba(8,46,51,0.58)_100%)]"
+    aria-hidden="true"
+  />
+  <div
+    class="pointer-events-none absolute -left-40 top-1/4 -z-10 h-[460px] w-[460px] rounded-full bg-accent/20 blur-[110px]"
+    aria-hidden="true"
+  />
+
+  <div class="container-x relative z-10 flex flex-1 flex-col justify-center pb-12 pt-28 md:pb-16 md:pt-32">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
+        <div class="eyebrow-light">{copy.eyebrow}</div>
+
+        <h1 class="mt-6 font-display text-[3.3rem] font-medium leading-[0.94] tracking-[-0.035em] sm:text-6xl md:text-[4.8rem] lg:text-[5.1rem]">
+          {copy.titleTop}<br />
+          {copy.titleMiddle}<br />
+          {copy.titleBottom} <span class="italic text-[#e6cf9f]">{copy.titleAccent}</span>.
+        </h1>
+
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/80 md:text-[1.12rem]">
+          {copy.subtitle}
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={localizePath('/get-matched/', locale)} class="btn-accent min-h-[50px] px-6 text-[0.95rem]">
+            {copy.primaryCta}
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href={localizePath('/listings/', locale)} class="btn-light min-h-[50px] px-6 text-[0.95rem]">
+            {copy.secondaryCta}
+            <span aria-hidden="true">→</span>
           </a>
         </div>
+
+        <ul class="mt-8 flex flex-col gap-2.5">
+          {copy.trust.map((item) => (
+            <li class="flex items-center gap-2.5 text-sm text-white/75">
+              <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-accent/20 text-[#e6cf9f]" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="m4 10.5 4 4L16 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div class="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/80">
-        <div class="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8l3 3 7-7" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          {locations.length} locations covered
-        </div>
-        <div class="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8l3 3 7-7" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          10 service categories
-        </div>
-        <div class="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8l3 3 7-7" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          Free directory listing
+      <div id="hero-start" class="lg:col-span-5">
+        <div class="w-full max-w-[440px] lg:ml-auto">
+          <div class="rounded-2xl border border-white/20 bg-white/10 p-5 text-white shadow-[0_28px_70px_-28px_rgba(8,46,51,0.9)] backdrop-blur-md md:p-6">
+            <div class="eyebrow-light">{copy.startEyebrow}</div>
+            <h2 class="mt-3 font-display text-[1.75rem] font-medium leading-[1.08] tracking-tightest md:text-[2rem]">
+              {copy.startTitle}
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-white/70">{copy.startText}</p>
+
+            <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
+              {intents.map((intent) => (
+                <a
+                  href={`${localizePath('/get-matched/', locale)}#intent=${intent.param}`}
+                  class="group flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#e6cf9f] hover:bg-[#fffdf8] hover:text-ink"
+                >
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-[#e6cf9f] transition-colors group-hover:border-accent/40 group-hover:bg-accent-soft group-hover:text-accent-dark">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={intent.icon} />
+                  </span>
+                  <span class="min-w-0 flex-1 leading-snug">{intent.label}</span>
+                  <span class="shrink-0 text-white/45 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-accent-dark" aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-xs text-white/65">
+              <span class="inline-flex items-center gap-1.5 font-medium text-white/80">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#e6cf9f]" aria-hidden="true"></span>
+                {copy.noDetails}
+              </span>
+              <a
+                href={localizePath('/get-matched/', locale)}
+                class="font-semibold text-[#e6cf9f] underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                {copy.somethingElse} →
+              </a>
+            </div>
+          </div>
+
+          <p class="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-white/70 lg:justify-end">
+            <svg class="h-3.5 w-3.5 text-[#e6cf9f]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span>{copy.formProof}</span>
+          </p>
         </div>
       </div>
     </div>
-  </Fragment>
-</HeroImage>
+  </div>
+</section>

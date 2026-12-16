@@ -1,0 +1,12 @@
+---
+import CategoryPage from '../../../../components/pages/CategoryPage.astro';
+import { categories } from '../../../../data/categories';
+import { localizeCategorySlug, canonicalCategorySlug } from '../../../../i18n/config';
+
+export async function getStaticPaths() {
+  return categories.map((cat) => ({ params: { category: localizeCategorySlug(cat.slug, 'es') } }));
+}
+
+const { category } = Astro.params;
+---
+<CategoryPage locale="es" slug={canonicalCategorySlug(category as string, 'es')} />

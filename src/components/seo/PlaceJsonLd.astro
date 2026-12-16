@@ -1,0 +1,44 @@
+---
+import { business } from '../../data/business';
+import type { Location } from '../../data/locations';
+import { absoluteUrl } from '../../lib/seo';
+
+interface Props {
+  location: Location;
+}
+
+const { location } = Astro.props;
+
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'Place',
+  '@id': `${absoluteUrl(`/locations/${location.slug}/`)}#place`,
+  name: location.name,
+  description: location.description,
+  url: absoluteUrl(`/locations/${location.slug}/`),
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: location.lat,
+    longitude: location.lng,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: location.name,
+    addressRegion: 'Samana',
+    addressCountry: 'DO',
+  },
+  containedInPlace: {
+    '@type': 'AdministrativeArea',
+    name: 'Samana Province',
+    containedInPlace: { '@type': 'Country', name: 'Dominican Republic' },
+  },
+  ...(location.nearby.length > 0
+    ? {
+        sameAs: location.nearby.map((slug) => absoluteUrl(`/locations/${slug}/`)),
+      }
+    : {}),
+  isPartOf: { '@id': `${business.siteUrl}/#website` },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data)} />

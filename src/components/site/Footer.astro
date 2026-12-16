@@ -1,60 +1,144 @@
 ---
 import Logo from './Logo.astro';
 import { business } from '../../data/business';
-import { locations } from '../../data/locations';
-import { categories } from '../../data/categories';
+import { getLocations, getCategories } from '../../i18n/data';
+import { getGuides } from '../../data/guides';
+import { ui } from '../../i18n/ui';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const t = ui[locale];
+const locations = getLocations(locale);
+const categories = getCategories(locale);
+const guides = getGuides(locale).slice(0, 5);
+
+const popularSearches =
+  locale === 'es'
+    ? [
+        { label: 'Agencias inmobiliarias en Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+        { label: 'Agentes inmobiliarios en Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+        { label: 'Administración de propiedades en Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+        { label: 'Alquiler vacacional en Las Terrenas', path: '/locations/las-terrenas/vacation-home-rental/' },
+        { label: 'Abogados inmobiliarios en Samaná', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+        { label: 'Comprar propiedad en Samaná', path: '/guides/buying-property-in-samana-guide/' },
+      ]
+    : [
+        { label: 'Real estate agencies in Las Terrenas', path: '/locations/las-terrenas/real-estate-agency/' },
+        { label: 'Real estate agents in Las Terrenas', path: '/locations/las-terrenas/real-estate-agent/' },
+        { label: 'Property management in Las Terrenas', path: '/locations/las-terrenas/property-management/' },
+        { label: 'Vacation rentals in Las Terrenas', path: '/locations/las-terrenas/vacation-home-rental/' },
+        { label: 'Real estate attorneys in Samana', path: '/locations/santa-barbara-de-samana/real-estate-attorney/' },
+        { label: 'Buying property in Samana guide', path: '/guides/buying-property-in-samana-guide/' },
+      ];
 ---
 
-<footer class="mt-24 border-t border-ink/10 bg-ink text-paper">
-  <div class="container-x grid grid-cols-2 gap-10 py-16 md:grid-cols-4">
-    <div class="col-span-2">
-      <div class="text-paper">
-        <Logo light />
+<footer class="mt-24 bg-brand-ink text-white">
+  <div class="container-x">
+    <div class="border-b border-white/10 pt-12 pb-9">
+      <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+        {t.footer.popular}
       </div>
-      <p class="mt-5 max-w-md text-sm leading-relaxed text-paper/70">
-        {business.description}
-      </p>
-      <div class="mt-6 flex gap-3">
-        <a href="/about/" class="text-sm text-paper/50 underline-offset-4 hover:text-accent hover:underline">About</a>
-        <a href="mailto:{business.email}" class="text-sm text-paper/50 underline-offset-4 hover:text-accent hover:underline">Contact</a>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {popularSearches.map((item) => (
+          <a
+            href={localizePath(item.path, locale)}
+            class="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-white/60 transition-colors hover:border-accent/60 hover:text-accent"
+          >
+            {item.label}
+          </a>
+        ))}
       </div>
     </div>
 
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">
-        Locations
+    <div class="grid gap-10 border-b border-white/10 py-14 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-4">
+        <a href={localizePath('/', locale)} aria-label={`${business.name} ${locale === 'es' ? 'inicio' : 'home'}`} class="inline-block text-white">
+          <Logo />
+        </a>
+        <p class="mt-6 max-w-sm text-sm leading-relaxed text-white/65">
+          {t.footer.description}
+        </p>
+
+        <address class="mt-7 space-y-2.5 text-sm not-italic text-white/60">
+          <div class="flex items-start gap-2.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="mt-0.5 shrink-0 text-accent">
+              <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>{business.address.formatted}</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0 text-accent">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <a href={`mailto:${business.leadEmail}`} class="transition-colors hover:text-accent">
+              {business.leadEmail}
+            </a>
+          </div>
+        </address>
       </div>
-      <ul class="mt-4 space-y-2 text-sm text-paper/80">
-        {locations.map((loc) => (
+
+      <div class="lg:col-span-2">
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">{t.footer.locations}</h2>
+        <ul class="mt-5 space-y-2.5 text-[13px] text-white/70">
+          {locations.map((loc) => (
+            <li>
+              <a href={localizePath(`/locations/${loc.slug}/`, locale)} class="transition-colors hover:text-accent">
+                {loc.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">{t.footer.categories}</h2>
+        <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] text-white/70 lg:grid-cols-1">
+          {categories.map((cat) => (
+            <li>
+              <a href={localizePath(`/categories/${cat.slug}/`, locale)} class="transition-colors hover:text-accent">
+                {cat.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-3">
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">{t.footer.guides}</h2>
+        <ul class="mt-5 space-y-2.5 text-[13px] text-white/70">
+          {guides.map((guide) => (
+            <li>
+              <a href={localizePath(`/guides/${guide.slug}/`, locale)} class="transition-colors hover:text-accent">
+                {guide.title}
+              </a>
+            </li>
+          ))}
           <li>
-            <a href={`/locations/${loc.slug}/`} class="hover:text-accent transition-colors">
-              {loc.name}
+            <a href={localizePath('/guides/', locale)} class="font-semibold text-accent transition-colors hover:text-white">
+              {locale === 'es' ? 'Todas las guías →' : 'All guides →'}
             </a>
           </li>
-        ))}
-      </ul>
-    </div>
-
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">
-        Categories
+        </ul>
       </div>
-      <ul class="mt-4 space-y-2 text-sm text-paper/80">
-        {categories.map((cat) => (
-          <li>
-            <a href={`/categories/${cat.slug}/`} class="hover:text-accent transition-colors">
-              {cat.name}
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
-  </div>
 
-  <div class="border-t border-paper/10">
-    <div class="container-x flex flex-col items-start justify-between gap-3 py-6 text-xs text-paper/50 md:flex-row md:items-center">
-      <span>© {new Date().getFullYear()} {business.legalName}. All rights reserved.</span>
-      <span>Built with Astro · Statically rendered for speed.</span>
+    <div class="flex flex-col gap-4 py-6 text-xs text-white/45 md:flex-row md:items-center md:justify-between">
+      <span>© {new Date().getFullYear()} {business.legalName}. {t.footer.rights}</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href={localizePath('/about/', locale)} class="transition-colors hover:text-accent">{t.footer.about}</a>
+        <a href={localizePath('/listings/', locale)} class="transition-colors hover:text-accent">{t.footer.directory}</a>
+        <a href={localizePath('/sitemap/', locale)} class="transition-colors hover:text-accent">{t.footer.sitemap}</a>
+        <a href={localizePath('/privacy/', locale)} class="transition-colors hover:text-accent">{t.footer.privacy}</a>
+        <a href={localizePath('/terms/', locale)} class="transition-colors hover:text-accent">{t.footer.terms}</a>
+        <span class="hidden text-white/20 md:inline">·</span>
+        <span>{t.footer.reviewed} {business.contentUpdated}</span>
+      </div>
     </div>
   </div>
 </footer>
