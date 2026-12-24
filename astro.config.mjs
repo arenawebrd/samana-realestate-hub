@@ -7,7 +7,7 @@ const site = (process.env.SITE_URL || 'https://samanarealestatehub.com').replace
 
 // Update this date whenever meaningful content changes so sitemap <lastmod>
 // stays trustworthy for search engines.
-const CONTENT_UPDATED = '2026-12-16';
+const CONTENT_UPDATED = '2026-12-24';
 
 function priorityFor(pathname) {
   const base = pathname.replace(/^\/es(?=\/|$)/, '') || '/';

@@ -1,0 +1,74 @@
+---
+import { getPropertyTypePages } from '../../data/property-types';
+import { localizePath, type Locale } from '../../i18n/config';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const pages = getPropertyTypePages(locale);
+
+const copy = isEs
+  ? {
+      eyebrow: 'Comprar por tipo de propiedad',
+      title: 'Empieza por lo que quieres comprar.',
+      description:
+        'Villas, apartamentos, casas, terrenos y locales: precios orientativos, qué revisar y agencias locales en cada guía.',
+      link: 'Ver todas las propiedades',
+      cta: 'Ver guía y precios',
+    }
+  : {
+      eyebrow: 'Buy by property type',
+      title: 'Start with what you want to buy.',
+      description:
+        'Villas, condos, houses, land and commercial space: indicative prices, what to check and local agencies in each guide.',
+      link: 'View all property types',
+      cta: 'View guide & prices',
+    };
+---
+
+<section class="border-y border-ink/10 bg-paper/60">
+  <div class="container-x section-y">
+    <SectionHeading
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      description={copy.description}
+      linkHref={localizePath('/properties/', locale)}
+      linkLabel={copy.link}
+    />
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {pages.map(({ page, content }) => (
+        <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+          <a href={localizePath(`/properties/${page.slug}/`, locale)} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
+            <img
+              src={page.image}
+              alt=""
+              width="1880"
+              height="1253"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </a>
+          <div class="flex flex-1 flex-col p-5">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">{content.eyebrow}</div>
+            <h3 class="mt-2 font-display text-[1.3rem] font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+              <a href={localizePath(`/properties/${page.slug}/`, locale)}>{content.h1}</a>
+            </h3>
+            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{content.description}</p>
+            <div class="mt-auto pt-4">
+              <a href={localizePath(`/properties/${page.slug}/`, locale)} class="group/link link-arrow text-sm">
+                {copy.cta}
+                <span class="transition-transform duration-200 group-hover/link:translate-x-0.5" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

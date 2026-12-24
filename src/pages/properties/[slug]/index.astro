@@ -1,0 +1,12 @@
+---
+import PropertyTypePage from '../../../components/pages/PropertyTypePage.astro';
+import { propertyTypes } from '../../../data/property-types';
+
+export async function getStaticPaths() {
+  return propertyTypes.map((page) => ({ params: { slug: page.slug } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<PropertyTypePage locale="en" slug={slug as string} />

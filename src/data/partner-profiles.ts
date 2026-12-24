@@ -9,6 +9,8 @@ export interface PartnerProfile {
   slug: string;
   monogram: string;
   cover: string;
+  /** Optional taller photo for the profile hero; falls back to `cover`. */
+  heroImage?: string;
   logo?: string;
   gallery?: string[];
   galleryCaptions?: { en: string[]; es: string[] };
@@ -23,6 +25,12 @@ export interface PartnerProfile {
     q: LocalizedText;
     a: LocalizedText;
   }>;
+  reviews?: Array<{
+    author: string;
+    rating: number;
+    date: string;
+    text: LocalizedText;
+  }>;
 }
 
 /**
@@ -34,7 +42,8 @@ export const partnerProfiles: Record<string, PartnerProfile> = {
   'ff-real-estate': {
     slug: 'ff-real-estate',
     monogram: 'FF',
-    cover: '/images/partners/ff-real-estate.jpg',
+    cover: '/images/partners/ff-hero.jpg',
+    heroImage: '/images/partners/ff-real-estate.jpg',
     logo: '/images/partners/ff-logo.png',
     gallery: ['/images/partners/ff-office.jpg', '/images/partners/ff-team.jpg', '/images/partners/ff-hero.jpg'],
     galleryCaptions: {
@@ -116,6 +125,35 @@ export const partnerProfiles: Record<string, PartnerProfile> = {
         a: {
           en: 'FF Real Estate works on luxury villas, modern apartments and high-end homes, plus buying, selling, renting and property management for buyers, sellers and investors in Las Terrenas and across Samaná province.',
           es: 'FF Real Estate trabaja villas de lujo frente al mar, apartamentos modernos y viviendas de alta gama, además de compra, venta, alquiler y administración de propiedades para compradores, vendedores e inversores en Las Terrenas y toda la provincia de Samaná.',
+        },
+      },
+    ],
+    reviews: [
+      {
+        author: 'Tyler Millward',
+        rating: 5,
+        date: '2026-02-09',
+        text: {
+          en: 'FF is professional, sincere and offers an excellent service. Many in Las Terrenas are fake but Fernando offers a genuine service — I would always use Fernando at any opportunity possible.',
+          es: 'FF es profesional, sincero y ofrece un excelente servicio. Muchos en Las Terrenas son falsos, pero Fernando ofrece un servicio genuino; siempre acudiría a Fernando ante cualquier oportunidad.',
+        },
+      },
+      {
+        author: 'Chantrell Cofield',
+        rating: 5,
+        date: '2026-02-02',
+        text: {
+          en: 'Fernando did an amazing job selling my property. Communication was always excellent. I am really looking forward to working with him and his company again.',
+          es: 'Fernando hizo un trabajo increíble vendiendo mi propiedad. La comunicación fue siempre excelente. Tengo muchas ganas de volver a trabajar con él y su empresa.',
+        },
+      },
+      {
+        author: 'Sarita Roto',
+        rating: 5,
+        date: '2025-09-22',
+        text: {
+          en: 'Once our professional relationship with Fernando concluded, we could say he is one of the best professionals we have met. He helped us buy a house in Las Terrenas and was trustworthy and professional at all times.',
+          es: 'Una vez concluida nuestra relación profesional con Fernando podemos decir que es uno de los mejores profesionales que hemos conocido. Nos ayudó a comprar una casa en Las Terrenas y en todo momento fue confiable y profesional.',
         },
       },
     ],

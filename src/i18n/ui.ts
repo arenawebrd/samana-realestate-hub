@@ -4,6 +4,7 @@ export const ui = {
   en: {
     nav: {
       locations: 'Locations',
+      properties: 'Properties',
       categories: 'Services',
       guides: 'Guides',
       directory: 'Featured agencies',
@@ -121,6 +122,7 @@ export const ui = {
   es: {
     nav: {
       locations: 'Ubicaciones',
+      properties: 'Propiedades',
       categories: 'Servicios',
       guides: 'Guías',
       directory: 'Agencias destacadas',

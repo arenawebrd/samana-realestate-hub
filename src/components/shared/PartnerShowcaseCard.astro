@@ -42,12 +42,12 @@ const languagesLabel = listing.languages
   <a href={profileUrl} class="relative block overflow-hidden" aria-label={`${listing.name} — ${category?.name ?? ''}`}>
     <img
       src={cover}
-      alt=""
-      width="1200"
-      height="800"
+      alt={`${listing.name} — ${category?.name ?? 'real estate'} in ${location?.name ?? 'Samaná'}`}
+      width="1600"
+      height="1067"
       loading="lazy"
       decoding="async"
-      class="h-44 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+      class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
     />
     <div class="absolute inset-0 bg-gradient-to-t from-brand-ink/55 via-transparent to-transparent" aria-hidden="true" />
     <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm">

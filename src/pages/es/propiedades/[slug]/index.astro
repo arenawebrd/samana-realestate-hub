@@ -1,0 +1,15 @@
+---
+import PropertyTypePage from '../../../../components/pages/PropertyTypePage.astro';
+import { propertyTypes } from '../../../../data/property-types';
+import { canonicalPropertyTypeSlug, localizePropertyTypeSlug } from '../../../../i18n/config';
+
+export async function getStaticPaths() {
+  return propertyTypes.map((page) => ({
+    params: { slug: localizePropertyTypeSlug(page.slug, 'es') },
+  }));
+}
+
+const { slug } = Astro.params;
+---
+
+<PropertyTypePage locale="es" slug={canonicalPropertyTypeSlug(slug as string, 'es')} />

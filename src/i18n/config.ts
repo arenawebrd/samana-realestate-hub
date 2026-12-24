@@ -17,6 +17,27 @@ export const categorySlugs: Record<string, { en: string; es: string }> = {
   'real-estate-appraiser': { en: 'real-estate-appraiser', es: 'tasador-inmobiliario' },
 };
 
+/** Native Spanish slugs for property-type buyer guides. */
+export const propertyTypeSlugs: Record<string, string> = {
+  'villas-for-sale-las-terrenas': 'villas-en-venta-las-terrenas',
+  'apartments-for-sale-las-terrenas': 'apartamentos-en-venta-las-terrenas',
+  'homes-for-sale-las-terrenas': 'casas-en-venta-las-terrenas',
+  'beachfront-properties-for-sale-las-terrenas': 'propiedades-frente-al-mar-en-las-terrenas',
+  'land-for-sale-samana': 'terrenos-en-venta-samana',
+  'commercial-properties-for-sale-samana': 'locales-comerciales-en-venta-samana',
+};
+
+export function localizePropertyTypeSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  return propertyTypeSlugs[slug] ?? slug;
+}
+
+export function canonicalPropertyTypeSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  const found = Object.entries(propertyTypeSlugs).find(([, es]) => es === slug);
+  return found?.[0] ?? slug;
+}
+
 /** Native Spanish slugs for guide articles. */
 export const guideSlugsEs: Record<string, string> = {
   'buying-property-in-samana-guide': 'guia-comprar-propiedad-en-samana',
@@ -52,6 +73,7 @@ export function canonicalGuideSlug(slug: string, locale: Locale): string {
 
 const routeSegmentsEs: Record<string, string> = {
   locations: 'ubicaciones',
+  properties: 'propiedades',
   categories: 'categorias',
   listings: 'agencias',
   guides: 'guias',
@@ -92,6 +114,9 @@ export function localizePath(path: string, locale: Locale): string {
       else if (rest.length === 1) out = ['ubicaciones', rest[0]];
       else out = ['ubicaciones', rest[0], localizeCategorySlug(rest[1], 'es')];
       break;
+    case 'properties':
+      out = rest.length === 0 ? ['propiedades'] : ['propiedades', localizePropertyTypeSlug(rest[0], 'es')];
+      break;
     case 'categories':
       out = rest.length === 0 ? ['categorias'] : ['categorias', localizeCategorySlug(rest[0], 'es')];
       break;
@@ -122,6 +147,8 @@ export function canonicalizeSpanishPath(pathname: string): string {
 
   if (first === 'ubicaciones') {
     out = ['locations', rest[0], ...(rest[1] ? [canonicalCategorySlug(rest[1], 'es')] : [])].filter(Boolean);
+  } else if (first === 'propiedades') {
+    out = rest[0] ? ['properties', canonicalPropertyTypeSlug(rest[0], 'es')] : ['properties'];
   } else if (first === 'categorias') {
     out = rest[0] ? ['categories', canonicalCategorySlug(rest[0], 'es')] : ['categories'];
   } else if (first === 'agencias') {

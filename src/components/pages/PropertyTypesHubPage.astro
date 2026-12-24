@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getPropertyTypePages, propertyTypesHubCopy } from '../../data/property-types';
+import { getLocationBySlug } from '../../i18n/data';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const copy = propertyTypesHubCopy[locale];
+const pages = getPropertyTypePages(locale);
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Propiedades' : 'Properties', url: localizePath('/properties/', locale) },
+];
+const locationLabel = (slug: string) => {
+  if (slug === 'las-terrenas') return 'Las Terrenas';
+  return isEs ? 'Provincia de Samaná' : 'Samaná province';
+};
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonical="/properties/"
+  locale={locale}
+  ogImage="/images/locations/las-terrenas.jpg"
+  ogImageAlt={copy.h1}
+  keywords={
+    isEs
+      ? ['propiedades en venta Samaná', 'villas en venta Las Terrenas', 'apartamentos en venta Las Terrenas', 'terrenos en venta Samaná', 'casas en venta Las Terrenas']
+      : ['property for sale Samana', 'villas for sale Las Terrenas', 'condos for sale Las Terrenas', 'land for sale Samana', 'homes for sale Las Terrenas']
+  }
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <ItemListJsonLd
+      name={copy.h1}
+      description={copy.description}
+      items={pages.map(({ page, content }) => ({
+        name: content.h1,
+        url: absoluteUrl(localizePath(`/properties/${page.slug}/`, locale)),
+        image: absoluteUrl(page.image),
+      }))}
+    />
+    <WebPageJsonLd
+      name={copy.title}
+      description={copy.description}
+      url="/properties/"
+      primaryImage="/images/locations/las-terrenas.jpg"
+      about={copy.h1}
+    />
+  </Fragment>
+
+  <HeroImage
+    image="/images/locations/las-terrenas.jpg"
+    alt={copy.h1}
+    height="sm"
+    overlay="dark"
+    eyebrow={copy.eyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      {breadcrumbs.map((crumb, index) => (
+        <span class="flex items-center gap-2">
+          {index > 0 && <span aria-hidden="true">/</span>}
+          <a href={crumb.url} class="transition-colors hover:text-white">{crumb.name}</a>
+        </span>
+      ))}
+    </Fragment>
+    <Fragment slot="title">{copy.h1}</Fragment>
+    <Fragment slot="subtitle">{copy.subtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localizePath('/listings/', locale)} class="btn-accent">{copy.cta} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/get-matched/', locale)} class="btn-light">
+          {isEs ? 'Te conectamos gratis' : 'Get matched free'}
+        </a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="mx-auto max-w-3xl text-center">
+      <div class="eyebrow">{copy.hubsLabel}</div>
+      <p class="mt-4 text-[1.05rem] leading-relaxed text-ink/70">{copy.intro}</p>
+    </div>
+
+    <div class="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+      {pages.map(({ page, content }) => (
+        <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+          <a href={localizePath(`/properties/${page.slug}/`, locale)} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
+            <img src={page.image} alt="" width="1880" height="1253" loading="lazy" decoding="async" class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          </a>
+          <div class="flex flex-1 flex-col p-6">
+            <div class="flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">
+              <span>{locationLabel(page.locationSlug)}</span>
+              {getLocationBySlug(page.locationSlug, locale) && (
+                <span class="text-ink/40">{content.priceBands[0]?.range}</span>
+              )}
+            </div>
+            <h2 class="mt-3 font-display text-[1.45rem] font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+              <a href={localizePath(`/properties/${page.slug}/`, locale)}>{content.h1}</a>
+            </h2>
+            <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink/60">{content.description}</p>
+            <div class="mt-auto pt-5">
+              <a href={localizePath(`/properties/${page.slug}/`, locale)} class="group/link link-arrow text-sm">
+                {isEs ? 'Ver guía y precios' : 'View guide & prices'}
+                <span class="transition-transform duration-200 group-hover/link:translate-x-0.5" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={isEs ? '¿Buscas asesoría local?' : 'Need local guidance?'}
+    title={isEs ? 'Compara agencias antes de visitar propiedades.' : 'Compare agencies before you visit properties.'}
+    text={
+      isEs
+        ? 'Usa nuestras guías de zona y perfiles de agencias para elegir con contexto. Sin costo y sin obligación.'
+        : 'Use our area guides and agency profiles to choose with context. Free and with no obligation.'
+    }
+    primaryLabel={isEs ? 'Ver agencias destacadas' : 'View featured agencies'}
+    primaryHref={localizePath('/listings/', locale)}
+    secondaryLabel={isEs ? 'Explorar zonas de Samaná →' : 'Explore Samaná locations →'}
+    secondaryHref={localizePath('/locations/', locale)}
+  />
+</BaseLayout>

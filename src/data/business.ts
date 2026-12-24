@@ -13,7 +13,7 @@ export const business = {
   shortDescription:
     'Find trusted real estate agencies, agents and property services across Samana province.',
   founded: 2024,
-  contentUpdated: '2026-12-16',
+  contentUpdated: '2026-12-24',
   address: {
     street: '',
     suburb: 'Santa Barbara de Samana',

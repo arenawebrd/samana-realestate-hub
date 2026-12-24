@@ -13,9 +13,10 @@ interface Props {
   image?: string;
   logo?: string;
   locale?: Locale;
+  reviews?: Array<{ author: string; rating: number; date?: string; text: string }>;
 }
 
-const { listing, location, category, image: customImage, logo: customLogo, locale = 'en' } = Astro.props;
+const { listing, location, category, image: customImage, logo: customLogo, locale = 'en', reviews = [] } = Astro.props;
 
 const url = absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale));
 const image = absoluteUrl(customImage || `/images/categories/${listing.categorySlug}.jpg`);
@@ -71,6 +72,22 @@ const data = {
           bestRating: 5,
           worstRating: 1,
         },
+      }
+    : {}),
+  ...(reviews.length > 0
+    ? {
+        review: reviews.slice(0, 3).map((review) => ({
+          '@type': 'Review',
+          author: { '@type': 'Person', name: review.author },
+          ...(review.date ? { datePublished: review.date } : {}),
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: review.rating,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          reviewBody: review.text,
+        })),
       }
     : {}),
   ...(location
