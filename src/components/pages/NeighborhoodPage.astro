@@ -1,0 +1,322 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import PartnerShowcaseCard from '../shared/PartnerShowcaseCard.astro';
+import LeadForm from '../shared/LeadForm.astro';
+import FaqSection from '../shared/FaqSection.astro';
+import RelatedGuides from '../shared/RelatedGuides.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import FAQPageJsonLd from '../seo/FAQPageJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getNeighborhoodByCanonicalSlug, getNeighborhoods } from '../../data/neighborhoods';
+import { getPropertyTypePage } from '../../data/property-types';
+import { getPartnerListings } from '../../data/partners';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+  slug: string;
+}
+
+const { locale = 'en', slug } = Astro.props;
+const isEs = locale === 'es';
+const entry = getNeighborhoodByCanonicalSlug(slug, locale);
+if (!entry) throw new Error(`Unknown neighborhood page: ${slug}`);
+const { page, content } = entry;
+const partners = getPartnerListings().filter((listing) => listing.locationSlug === page.locationSlug || listing.locationSlug === 'las-terrenas');
+const propertyLinks = page.propertyTypeSlugs
+  .map((item) => getPropertyTypePage(item, locale))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+const otherNeighborhoods = getNeighborhoods(locale).filter((item) => item.page.slug !== page.slug).slice(0, 4);
+
+const copy = isEs
+  ? {
+      heroPrimary: 'Recibir opciones de esta zona',
+      heroSecondary: 'Ver agencias destacadas',
+      introEyebrow: 'Conoce la zona',
+      bestForTitle: 'Ideal para',
+      marketEyebrow: 'Precios orientativos',
+      marketTitle: 'Rangos de referencia 2026',
+      marketNote: 'Solo orientativo. Cada propiedad requiere tasación independiente y revisión legal antes de comprometerse.',
+      thingsEyebrow: 'Antes de comprar',
+      thingsTitle: 'Lo que conviene verificar.',
+      propertiesEyebrow: 'Tipos de propiedad',
+      propertiesTitle: 'Busca por tipo de propiedad en esta zona.',
+      propertiesLink: 'Ver guía y precios',
+      allProperties: 'Todos los tipos de propiedad',
+      partnersEyebrow: 'Agencias locales',
+      partnersTitle: 'Habla con una agencia que conoce la zona.',
+      partnersText: 'Perfiles revisados con contacto directo, reseñas de Google y experiencia local en Samaná.',
+      partnersCta: 'Ver todas las agencias destacadas',
+      leadTitle: 'Cuéntanos qué buscas en esta zona.',
+      faqEyebrow: 'Preguntas frecuentes',
+      faqTitle: 'Dudas frecuentes sobre la zona.',
+      guidesEyebrow: 'Guías relacionadas',
+      guidesTitle: 'Más contexto antes de decidir.',
+      otherEyebrow: 'Sigue comparando',
+      otherTitle: 'Otras zonas de Samaná.',
+      otherHub: 'Ver todas las zonas',
+    }
+  : {
+      heroPrimary: 'Get properties in this area',
+      heroSecondary: 'View featured agencies',
+      introEyebrow: 'Get to know the area',
+      bestForTitle: 'Best for',
+      marketEyebrow: 'Indicative prices',
+      marketTitle: '2026 price reference',
+      marketNote: 'Guidance only. Every property needs an independent valuation and legal review before you commit.',
+      thingsEyebrow: 'Before you buy',
+      thingsTitle: 'What to check.',
+      propertiesEyebrow: 'Property types',
+      propertiesTitle: 'Browse by property type in this area.',
+      propertiesLink: 'View guide & prices',
+      allProperties: 'All property types',
+      partnersEyebrow: 'Local agencies',
+      partnersTitle: 'Speak with an agency that knows the area.',
+      partnersText: 'Reviewed profiles with direct contact, Google reviews and local experience in Samaná.',
+      partnersCta: 'See all featured agencies',
+      leadTitle: 'Tell us what you are looking for in this area.',
+      faqEyebrow: 'Frequently asked',
+      faqTitle: 'Common questions about the area.',
+      guidesEyebrow: 'Related guides',
+      guidesTitle: 'More context before you decide.',
+      otherEyebrow: 'Keep comparing',
+      otherTitle: 'Other areas in Samaná.',
+      otherHub: 'View all areas',
+    };
+
+const pagePath = `/neighborhoods/${page.slug}/`;
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Barrios' : 'Neighborhoods', url: localizePath('/neighborhoods/', locale) },
+  { name: content.h1 },
+];
+---
+
+<BaseLayout
+  title={content.title}
+  description={content.description}
+  canonical={pagePath}
+  locale={locale}
+  ogImage={page.image}
+  ogImageAlt={`${content.h1}, Samaná, Dominican Republic`}
+  keywords={content.keywords}
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <FAQPageJsonLd faqs={content.faqs} />
+    {partners.length > 0 && (
+      <ItemListJsonLd
+        name={isEs ? 'Agencias locales en Samaná' : 'Local agencies in Samaná'}
+        description={content.h1}
+        items={partners.map((listing) => ({
+          name: listing.name,
+          url: absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale)),
+        }))}
+      />
+    )}
+    <WebPageJsonLd
+      name={content.title}
+      description={content.description}
+      url={pagePath}
+      primaryImage={page.image}
+      about={`${content.h1}, Samaná`}
+    />
+  </Fragment>
+
+  <HeroImage
+    image={page.image}
+    alt={`${content.h1}, Samaná, Dominican Republic`}
+    height="sm"
+    overlay="dark"
+    eyebrow={content.eyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      {breadcrumbs.map((crumb, index) => (
+        <span class="flex items-center gap-2">
+          {index > 0 && <span aria-hidden="true">/</span>}
+          {crumb.url ? (
+            <a href={crumb.url} class="transition-colors hover:text-white">{crumb.name}</a>
+          ) : (
+            <span class="text-white/90">{crumb.name}</span>
+          )}
+        </span>
+      ))}
+    </Fragment>
+    <Fragment slot="title">{content.h1}</Fragment>
+    <Fragment slot="subtitle">{content.subtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#lead" class="btn-accent">{copy.heroPrimary} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/listings/', locale)} class="btn-light">{copy.heroSecondary}</a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <div class="eyebrow">{copy.introEyebrow}</div>
+        <h2 class="mt-4 font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+          {content.h1}{page.locationSlug === 'las-terrenas' ? ', Las Terrenas' : ', Samaná'}
+        </h2>
+        <div class="prose-content mt-5">
+          <p>{content.intro}</p>
+          <p>{content.character}</p>
+        </div>
+
+        <div class="mt-9">
+          <div class="field-label">{copy.bestForTitle}</div>
+          <ul class="mt-4 grid gap-3">
+            {content.bestFor.map((item) => (
+              <li class="flex items-start gap-3 border-b border-ink/10 pb-3 text-[15px] leading-relaxed text-ink/75 last:border-0">
+                <span class="mt-0.5 shrink-0 text-accent-dark" aria-hidden="true">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl bg-accent-soft p-7 md:p-8 lg:sticky lg:top-28">
+          <div class="eyebrow">{copy.marketEyebrow}</div>
+          <h2 class="mt-3 font-display text-2xl font-medium leading-tight tracking-tight text-ink">
+            {copy.marketTitle}
+          </h2>
+          <dl class="mt-6 divide-y divide-ink/15 border-y border-ink/15">
+            {content.priceBands.map((band) => (
+              <div class="flex flex-col gap-1 py-4">
+                <dt class="text-sm font-medium text-ink/70">{band.label}</dt>
+                <dd class="font-display text-xl font-medium text-brand">{band.range}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-4 text-xs leading-relaxed text-ink/55">{copy.marketNote}</p>
+          <p class="mt-5 border-t border-ink/15 pt-5 text-sm leading-relaxed text-ink/70">{content.market}</p>
+
+          <div class="mt-7 border-t border-ink/15 pt-6">
+            <div class="field-label">{copy.propertiesEyebrow}</div>
+            <div class="mt-3 flex flex-col gap-2.5">
+              {propertyLinks.map(({ page: propPage, content: propContent }) => (
+                <a href={localizePath(`/properties/${propPage.slug}/`, locale)} class="inline-flex items-center justify-between gap-2 text-sm font-semibold text-brand hover:text-accent-dark">
+                  <span>{propContent.h1}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-ink/10 bg-white">
+    <div class="container-x section-y">
+      <div class="eyebrow">{copy.thingsEyebrow}</div>
+      <h2 class="mt-4 max-w-2xl font-display text-[2rem] font-medium leading-[1.08] tracking-tightest md:text-[2.5rem]">
+        {copy.thingsTitle}
+      </h2>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {content.thingsToKnow.map((item, index) => (
+          <div class="rounded-2xl border border-ink/10 bg-paper/50 p-6">
+            <div class="font-display text-sm font-medium text-accent">{String(index + 1).padStart(2, '0')}</div>
+            <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-ink">{item.title}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-ink/65">{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section-y">
+    <SectionHeading
+      eyebrow={copy.propertiesEyebrow}
+      title={copy.propertiesTitle}
+      linkHref={localizePath('/properties/', locale)}
+      linkLabel={copy.allProperties}
+    />
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {propertyLinks.map(({ page: propPage, content: propContent }) => (
+        <a href={localizePath(`/properties/${propPage.slug}/`, locale)} class="group overflow-hidden rounded-2xl border border-ink/10 bg-white no-underline transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+          <div class="overflow-hidden">
+            <img src={propPage.image} alt="" width="1600" height="1067" loading="lazy" decoding="async" class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          </div>
+          <div class="p-6">
+            <div class="eyebrow">{propContent.eyebrow}</div>
+            <h3 class="mt-3 font-display text-xl font-medium leading-snug tracking-tight text-ink group-hover:text-brand">{propContent.h1}</h3>
+            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{propContent.description}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {partners.length > 0 && (
+    <section class="border-y border-ink/10 bg-white">
+      <div class="container-x section-y">
+        <SectionHeading
+          eyebrow={copy.partnersEyebrow}
+          title={copy.partnersTitle}
+          description={copy.partnersText}
+          linkHref={localizePath('/listings/', locale)}
+          linkLabel={copy.partnersCta}
+        />
+        <div class="mx-auto mt-10 max-w-xl">
+          {partners.slice(0, 1).map((listing) => (
+            <PartnerShowcaseCard listing={listing} locale={locale} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section id="lead" class="container-x section-y">
+    <div class="mx-auto max-w-2xl">
+      <LeadForm
+        locale={locale}
+        variant="full"
+        intent="buy"
+        source={`neighborhood-${page.slug}`}
+        location="las-terrenas"
+        category="real-estate-agency"
+        categoryLabel={content.h1}
+        contextLabel={copy.leadTitle}
+      />
+    </div>
+  </section>
+
+  <FaqSection faqs={content.faqs} eyebrow={copy.faqEyebrow} title={copy.faqTitle} class="!pt-0" />
+
+  <RelatedGuides locale={locale} slugs={page.relatedGuideSlugs} eyebrow={copy.guidesEyebrow} title={copy.guidesTitle} />
+
+  {otherNeighborhoods.length > 0 && (
+    <section class="border-t border-ink/10 bg-white">
+      <div class="container-x section-y">
+        <SectionHeading
+          eyebrow={copy.otherEyebrow}
+          title={copy.otherTitle}
+          linkHref={localizePath('/neighborhoods/', locale)}
+          linkLabel={copy.otherHub}
+        />
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {otherNeighborhoods.map(({ page: other, content: otherContent }) => (
+            <a href={localizePath(`/neighborhoods/${other.slug}/`, locale)} class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper/40 no-underline transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-white hover:shadow-card">
+              <div class="overflow-hidden">
+                <img src={other.image} alt="" width="1600" height="1067" loading="lazy" decoding="async" class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              </div>
+              <div class="p-5">
+                <div class="eyebrow">{otherContent.eyebrow}</div>
+                <h3 class="mt-2 font-display text-lg font-medium leading-snug tracking-tight text-ink group-hover:text-brand">{otherContent.h1}</h3>
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/60">{otherContent.subtitle}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

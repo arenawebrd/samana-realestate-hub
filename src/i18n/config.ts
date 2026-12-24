@@ -38,6 +38,46 @@ export function canonicalPropertyTypeSlug(slug: string, locale: Locale): string 
   return found?.[0] ?? slug;
 }
 
+/** Native Spanish slugs for Las Terrenas neighborhood guides. */
+export const neighborhoodSlugsEs: Record<string, string> = {
+  'playa-bonita': 'playa-bonita',
+  'punta-popy': 'punta-popy',
+  coson: 'playa-coson',
+  'las-ballenas': 'playa-las-ballenas',
+  'el-portillo': 'el-portillo',
+  'la-ceiba': 'la-ceiba',
+  'los-puentes': 'los-puentes',
+  'el-catey': 'el-catey',
+};
+
+export function localizeNeighborhoodSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  return neighborhoodSlugsEs[slug] ?? slug;
+}
+
+export function canonicalNeighborhoodSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  const found = Object.entries(neighborhoodSlugsEs).find(([, es]) => es === slug);
+  return found?.[0] ?? slug;
+}
+
+/** Native Spanish slugs for rental guides. */
+export const rentalSlugsEs: Record<string, string> = {
+  'long-term-rentals-las-terrenas': 'alquileres-largo-plazo-las-terrenas',
+  'rental-management-las-terrenas': 'administracion-de-alquileres-las-terrenas',
+};
+
+export function localizeRentalSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  return rentalSlugsEs[slug] ?? slug;
+}
+
+export function canonicalRentalSlug(slug: string, locale: Locale): string {
+  if (locale === 'en') return slug;
+  const found = Object.entries(rentalSlugsEs).find(([, es]) => es === slug);
+  return found?.[0] ?? slug;
+}
+
 /** Native Spanish slugs for guide articles. */
 export const guideSlugsEs: Record<string, string> = {
   'buying-property-in-samana-guide': 'guia-comprar-propiedad-en-samana',
@@ -47,6 +87,11 @@ export const guideSlugsEs: Record<string, string> = {
   'property-management-and-vacation-rentals-in-samana': 'administracion-propiedades-y-alquiler-vacacional-en-samana',
   'selling-a-property-in-samana': 'vender-propiedad-en-samana',
   'living-in-las-terrenas-guide': 'vivir-en-las-terrenas-guia',
+  'is-samana-safe': 'es-segura-samana',
+  'cost-of-living-in-samana': 'costo-de-vida-en-samana',
+  'moving-to-samana-and-retiring': 'mudarse-y-jubilarse-en-samana',
+  'samana-vs-punta-cana': 'samana-vs-punta-cana',
+  'confotur-and-property-taxes-samana': 'confotur-e-impuestos-de-propiedad-en-samana',
 };
 
 export function localizeCategorySlug(slug: string, locale: Locale): string {
@@ -74,6 +119,8 @@ export function canonicalGuideSlug(slug: string, locale: Locale): string {
 const routeSegmentsEs: Record<string, string> = {
   locations: 'ubicaciones',
   properties: 'propiedades',
+  neighborhoods: 'barrios',
+  rentals: 'alquileres',
   categories: 'categorias',
   listings: 'agencias',
   guides: 'guias',
@@ -117,6 +164,12 @@ export function localizePath(path: string, locale: Locale): string {
     case 'properties':
       out = rest.length === 0 ? ['propiedades'] : ['propiedades', localizePropertyTypeSlug(rest[0], 'es')];
       break;
+    case 'neighborhoods':
+      out = rest.length === 0 ? ['barrios'] : ['barrios', localizeNeighborhoodSlug(rest[0], 'es')];
+      break;
+    case 'rentals':
+      out = rest.length === 0 ? ['alquileres'] : ['alquileres', localizeRentalSlug(rest[0], 'es')];
+      break;
     case 'categories':
       out = rest.length === 0 ? ['categorias'] : ['categorias', localizeCategorySlug(rest[0], 'es')];
       break;
@@ -149,6 +202,10 @@ export function canonicalizeSpanishPath(pathname: string): string {
     out = ['locations', rest[0], ...(rest[1] ? [canonicalCategorySlug(rest[1], 'es')] : [])].filter(Boolean);
   } else if (first === 'propiedades') {
     out = rest[0] ? ['properties', canonicalPropertyTypeSlug(rest[0], 'es')] : ['properties'];
+  } else if (first === 'barrios') {
+    out = rest[0] ? ['neighborhoods', canonicalNeighborhoodSlug(rest[0], 'es')] : ['neighborhoods'];
+  } else if (first === 'alquileres') {
+    out = rest[0] ? ['rentals', canonicalRentalSlug(rest[0], 'es')] : ['rentals'];
   } else if (first === 'categorias') {
     out = rest[0] ? ['categories', canonicalCategorySlug(rest[0], 'es')] : ['categories'];
   } else if (first === 'agencias') {

@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getRentalPages, rentalsHubCopy } from '../../data/rental-pages';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const copy = rentalsHubCopy[locale];
+const items = getRentalPages(locale);
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Alquileres' : 'Rentals', url: localizePath('/rentals/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonical="/rentals/"
+  locale={locale}
+  ogImage="/images/categories/vacation-home-rental.webp"
+  ogImageAlt={copy.h1}
+  keywords={
+    isEs
+      ? ['alquileres Las Terrenas', 'alquiler largo plazo Las Terrenas', 'administración de alquileres Samaná', 'propiedades en alquiler Samaná']
+      : ['Las Terrenas rentals', 'long term rentals Las Terrenas', 'rental management Samana', 'property management Las Terrenas']
+  }
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <ItemListJsonLd
+      name={copy.h1}
+      description={copy.description}
+      items={items.map(({ page, content }) => ({
+        name: content.h1,
+        url: absoluteUrl(localizePath(`/rentals/${page.slug}/`, locale)),
+        image: absoluteUrl(page.image),
+      }))}
+    />
+    <WebPageJsonLd
+      name={copy.title}
+      description={copy.description}
+      url="/rentals/"
+      primaryImage="/images/categories/vacation-home-rental.webp"
+      about={copy.h1}
+    />
+  </Fragment>
+
+  <HeroImage
+    image="/images/categories/vacation-home-rental.webp"
+    alt={copy.h1}
+    height="sm"
+    overlay="dark"
+    eyebrow={copy.eyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{isEs ? 'Alquileres' : 'Rentals'}</span>
+    </Fragment>
+    <Fragment slot="title">{copy.h1}</Fragment>
+    <Fragment slot="subtitle">{copy.subtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localizePath('/listings/', locale)} class="btn-accent">{copy.cta} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/get-matched/', locale)} class="btn-light">
+          {isEs ? 'Recibir orientación gratis' : 'Get matched free'}
+        </a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-[1.05rem] leading-relaxed text-ink/70">{copy.intro}</p>
+    </div>
+
+    <div class="mt-12 grid gap-7 md:grid-cols-2">
+      {items.map(({ page, content }) => (
+        <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+          <a href={localizePath(`/rentals/${page.slug}/`, locale)} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
+            <img
+              src={page.image}
+              alt=""
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </a>
+          <div class="flex flex-1 flex-col p-7">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">{content.eyebrow}</div>
+            <h2 class="mt-2.5 font-display text-[1.6rem] font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+              <a href={localizePath(`/rentals/${page.slug}/`, locale)}>{content.h1}</a>
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink/60">{content.subtitle}</p>
+            <div class="mt-auto pt-5">
+              <a href={localizePath(`/rentals/${page.slug}/`, locale)} class="group/link link-arrow text-sm">
+                {isEs ? 'Leer guía' : 'Read guide'}
+                <span class="transition-transform duration-200 group-hover/link:translate-x-0.5" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={isEs ? '¿Alquilas o administras?' : 'Renting or managing?'}
+    title={isEs ? 'Habla con un profesional local.' : 'Talk to a local professional.'}
+    text={
+      isEs
+        ? 'Te conectamos gratis con una agencia o administrador que conoce el mercado de alquiler de Las Terrenas.'
+        : 'We connect you free with an agency or manager who knows the Las Terrenas rental market.'
+    }
+    primaryLabel={isEs ? 'Recibir orientación gratis' : 'Get matched free'}
+    primaryHref={localizePath('/get-matched/', locale)}
+    secondaryLabel={isEs ? 'Ver agencias destacadas →' : 'View featured agencies →'}
+    secondaryHref={localizePath('/listings/', locale)}
+  />
+</BaseLayout>

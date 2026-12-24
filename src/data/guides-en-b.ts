@@ -10,7 +10,7 @@ export const guidesEnB: Guide[] = [
     readingTime: '11 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/property-management.jpg',
+    image: '/images/categories/property-management.webp',
     excerpt:
       'What owners should expect from a Samaná property manager, what the real numbers look like and how to protect a rental investment in a seasonal, infrastructure-stressed market.',
     keyTakeaways: [
@@ -137,7 +137,7 @@ export const guidesEnB: Guide[] = [
     readingTime: '9 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-agency.jpg',
+    image: '/images/categories/real-estate-agency.webp',
     excerpt:
       'How to prepare, price and sell a house, condo, villa or land in Samaná — and what to expect from buyers’ attorneys, valuations and closing timelines.',
     keyTakeaways: [
@@ -252,7 +252,7 @@ export const guidesEnB: Guide[] = [
     readingTime: '11 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/locations/las-terrenas.jpg',
+    image: '/images/locations/las-terrenas.webp',
     excerpt:
       'A balanced guide for people considering moving to Las Terrenas: the beach-and-community upside, plus the water, power, healthcare and cost realities residents talk about.',
     keyTakeaways: [

@@ -41,7 +41,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'villas-for-sale-las-terrenas',
     locationSlug: 'las-terrenas',
-    image: '/images/locations/las-terrenas.jpg',
+    image: '/images/locations/las-terrenas.webp',
     relatedCategorySlugs: ['real-estate-agency', 'real-estate-agent', 'real-estate-attorney'],
     relatedGuideSlugs: [
       'best-areas-to-buy-property-in-samana',
@@ -149,7 +149,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'apartments-for-sale-las-terrenas',
     locationSlug: 'las-terrenas',
-    image: '/images/categories/apartment-complex.jpg',
+    image: '/images/categories/apartment-complex.webp',
     relatedCategorySlugs: ['real-estate-agency', 'real-estate-agent', 'property-management'],
     relatedGuideSlugs: [
       'living-in-las-terrenas-guide',
@@ -255,7 +255,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'homes-for-sale-las-terrenas',
     locationSlug: 'las-terrenas',
-    image: '/images/categories/home-builder.jpg',
+    image: '/images/categories/home-builder.webp',
     relatedCategorySlugs: ['real-estate-agency', 'home-builder', 'real-estate-appraiser'],
     relatedGuideSlugs: [
       'buying-property-in-samana-guide',
@@ -361,7 +361,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'beachfront-properties-for-sale-las-terrenas',
     locationSlug: 'las-terrenas',
-    image: '/images/categories/vacation-home-rental.jpg',
+    image: '/images/categories/vacation-home-rental.webp',
     relatedCategorySlugs: ['real-estate-agency', 'real-estate-attorney', 'real-estate-appraiser'],
     relatedGuideSlugs: [
       'best-areas-to-buy-property-in-samana',
@@ -467,7 +467,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'land-for-sale-samana',
     locationSlug: 'santa-barbara-de-samana',
-    image: '/images/categories/real-estate-developer.jpg',
+    image: '/images/categories/real-estate-developer.webp',
     relatedCategorySlugs: ['real-estate-developer', 'real-estate-attorney', 'real-estate-appraiser'],
     relatedGuideSlugs: [
       'buying-property-in-samana-guide',
@@ -573,7 +573,7 @@ export const propertyTypes: PropertyTypePageData[] = [
   {
     slug: 'commercial-properties-for-sale-samana',
     locationSlug: 'santa-barbara-de-samana',
-    image: '/images/categories/real-estate-agency.jpg',
+    image: '/images/categories/real-estate-agency.webp',
     relatedCategorySlugs: ['real-estate-agency', 'real-estate-consultant', 'real-estate-attorney'],
     relatedGuideSlugs: [
       'buying-property-in-samana-guide',

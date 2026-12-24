@@ -1,0 +1,12 @@
+---
+import NeighborhoodPage from '../../../components/pages/NeighborhoodPage.astro';
+import { neighborhoods } from '../../../data/neighborhoods';
+
+export async function getStaticPaths() {
+  return neighborhoods.map((page) => ({ params: { slug: page.slug } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<NeighborhoodPage locale="en" slug={slug as string} />

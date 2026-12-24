@@ -1,0 +1,12 @@
+---
+import RentalPage from '../../../components/pages/RentalPage.astro';
+import { rentalPages } from '../../../data/rental-pages';
+
+export async function getStaticPaths() {
+  return rentalPages.map((page) => ({ params: { slug: page.slug } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<RentalPage locale="en" slug={slug as string} />

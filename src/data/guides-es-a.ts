@@ -10,7 +10,7 @@ export const guidesEsA: Guide[] = [
     readingTime: '12 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/home/hero.jpg',
+    image: '/images/home/hero.webp',
     excerpt:
       'Cómo comprar bien en Samaná sin pagar de más ni heredar problemas de infraestructura: estrategia de zona, costos reales, revisión legal y una visión realista del mercado.',
     keyTakeaways: [
@@ -160,7 +160,7 @@ export const guidesEsA: Guide[] = [
     readingTime: '11 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/locations/las-galeras.jpg',
+    image: '/images/locations/las-galeras.webp',
     excerpt:
       'Siete zonas, siete apuestas distintas. Un marco práctico basado en datos de turismo, movilidad, servicios, profundidad de alquiler y límites reales de infraestructura.',
     keyTakeaways: [
@@ -297,7 +297,7 @@ export const guidesEsA: Guide[] = [
     readingTime: '10 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-attorney.jpg',
+    image: '/images/categories/real-estate-attorney.webp',
     excerpt:
       'La propiedad extranjera es sencilla en la ley y exigente en la práctica. Aquí están las reglas, los puntos donde fallan compradores y cómo comprar a distancia sin perder control.',
     keyTakeaways: [
@@ -423,7 +423,7 @@ export const guidesEsA: Guide[] = [
     readingTime: '10 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-appraiser.jpg',
+    image: '/images/categories/real-estate-appraiser.webp',
     excerpt:
       'Cuánto cuesta realmente comprar, cuánto mantener cada año y cómo estresar un presupuesto de alquiler o remodelación antes de comprometerte.',
     keyTakeaways: [

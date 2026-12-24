@@ -1,5 +1,6 @@
 ---
 import { getPropertyTypePages } from '../../data/property-types';
+import { getNeighborhoods } from '../../data/neighborhoods';
 import { localizePath, type Locale } from '../../i18n/config';
 import SectionHeading from '../shared/SectionHeading.astro';
 
@@ -10,6 +11,7 @@ interface Props {
 const { locale = 'en' } = Astro.props;
 const isEs = locale === 'es';
 const pages = getPropertyTypePages(locale);
+const neighborhoods = getNeighborhoods(locale).slice(0, 6);
 
 const copy = isEs
   ? {
@@ -19,6 +21,10 @@ const copy = isEs
         'Villas, apartamentos, casas, terrenos y locales: precios orientativos, qué revisar y agencias locales en cada guía.',
       link: 'Ver todas las propiedades',
       cta: 'Ver guía y precios',
+      areasLabel: 'Barrios de Las Terrenas',
+      areasLink: 'Ver todos los barrios',
+      rentalsLabel: '¿Buscas alquiler?',
+      rentalsLink: 'Alquiler de largo plazo y administración en Las Terrenas',
     }
   : {
       eyebrow: 'Buy by property type',
@@ -27,6 +33,10 @@ const copy = isEs
         'Villas, condos, houses, land and commercial space: indicative prices, what to check and local agencies in each guide.',
       link: 'View all property types',
       cta: 'View guide & prices',
+      areasLabel: 'Las Terrenas neighborhoods',
+      areasLink: 'View all neighborhoods',
+      rentalsLabel: 'Looking to rent?',
+      rentalsLink: 'Long-term rentals and rental management in Las Terrenas',
     };
 ---
 
@@ -70,5 +80,29 @@ const copy = isEs
         </article>
       ))}
     </div>
+
+    <div class="mt-9 flex flex-wrap items-center gap-2.5">
+      <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">{copy.areasLabel}:</span>
+      {neighborhoods.map(({ page, content }) => (
+        <a
+          href={localizePath(`/neighborhoods/${page.slug}/`, locale)}
+          class="rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-brand/40 hover:text-brand"
+        >
+          {content.h1}
+        </a>
+      ))}
+      <a
+        href={localizePath('/neighborhoods/', locale)}
+        class="text-xs font-semibold text-brand underline-offset-4 hover:underline"
+      >
+        {copy.areasLink} →
+      </a>
+    </div>
+    <p class="mt-4 text-xs text-ink/50">
+      {copy.rentalsLabel}{' '}
+      <a href={localizePath('/rentals/', locale)} class="font-semibold text-brand underline-offset-4 hover:underline">
+        {copy.rentalsLink} →
+      </a>
+    </p>
   </div>
 </section>

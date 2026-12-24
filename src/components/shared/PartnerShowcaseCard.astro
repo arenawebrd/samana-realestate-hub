@@ -18,7 +18,7 @@ const t = ui[locale].listing;
 const location = getLocationBySlug(listing.locationSlug, locale);
 const category = getCategoryBySlug(listing.categorySlug, locale);
 const profile = getPartnerProfile(listing.slug);
-const cover = profile?.cover ?? `/images/categories/${listing.categorySlug}.jpg`;
+const cover = profile?.cover ?? `/images/categories/${listing.categorySlug}.webp`;
 const monogram =
   profile?.monogram ??
   listing.name

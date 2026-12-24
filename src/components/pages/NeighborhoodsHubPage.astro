@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroImage from '../shared/HeroImage.astro';
+import CtaBanner from '../shared/CtaBanner.astro';
+import BreadcrumbListJsonLd from '../seo/BreadcrumbListJsonLd.astro';
+import ItemListJsonLd from '../seo/ItemListJsonLd.astro';
+import WebPageJsonLd from '../seo/WebPageJsonLd.astro';
+import { getNeighborhoods, neighborhoodsHubCopy } from '../../data/neighborhoods';
+import { absoluteUrl } from '../../lib/seo';
+import { localizePath, type Locale } from '../../i18n/config';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const copy = neighborhoodsHubCopy[locale];
+const items = getNeighborhoods(locale);
+const breadcrumbs = [
+  { name: isEs ? 'Inicio' : 'Home', url: localizePath('/', locale) },
+  { name: isEs ? 'Barrios' : 'Neighborhoods', url: localizePath('/neighborhoods/', locale) },
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  canonical="/neighborhoods/"
+  locale={locale}
+  ogImage="/images/locations/las-terrenas.webp"
+  ogImageAlt={copy.h1}
+  keywords={
+    isEs
+      ? ['barrios de Las Terrenas', 'dónde comprar en Las Terrenas', 'Playa Bonita', 'Punta Popy', 'Cosón', 'Las Ballenas', 'El Portillo']
+      : ['Las Terrenas neighborhoods', 'where to buy in Las Terrenas', 'Playa Bonita', 'Punta Popy', 'Coson', 'Las Ballenas', 'El Portillo']
+  }
+>
+  <Fragment slot="head">
+    <BreadcrumbListJsonLd items={breadcrumbs} />
+    <ItemListJsonLd
+      name={copy.h1}
+      description={copy.description}
+      items={items.map(({ page, content }) => ({
+        name: content.h1,
+        url: absoluteUrl(localizePath(`/neighborhoods/${page.slug}/`, locale)),
+        image: absoluteUrl(page.image),
+      }))}
+    />
+    <WebPageJsonLd
+      name={copy.title}
+      description={copy.description}
+      url="/neighborhoods/"
+      primaryImage="/images/locations/las-terrenas.webp"
+      about={copy.h1}
+    />
+  </Fragment>
+
+  <HeroImage
+    image="/images/locations/las-terrenas.webp"
+    alt={copy.h1}
+    height="sm"
+    overlay="dark"
+    eyebrow={copy.eyebrow}
+  >
+    <Fragment slot="breadcrumbs">
+      <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white/90">{isEs ? 'Barrios' : 'Neighborhoods'}</span>
+    </Fragment>
+    <Fragment slot="title">{copy.h1}</Fragment>
+    <Fragment slot="subtitle">{copy.subtitle}</Fragment>
+    <Fragment slot="actions">
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localizePath('/listings/', locale)} class="btn-accent">{copy.cta} <span aria-hidden="true">→</span></a>
+        <a href={localizePath('/properties/', locale)} class="btn-light">{copy.propertiesLink}</a>
+      </div>
+    </Fragment>
+  </HeroImage>
+
+  <section class="container-x section-y">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-[1.05rem] leading-relaxed text-ink/70">{copy.intro}</p>
+    </div>
+
+    <div class="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(({ page, content }) => (
+        <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
+          <a href={localizePath(`/neighborhoods/${page.slug}/`, locale)} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
+            <img
+              src={page.image}
+              alt=""
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[3/2] h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </a>
+          <div class="flex flex-1 flex-col p-6">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-dark">{content.eyebrow}</div>
+            <h2 class="mt-2.5 font-display text-[1.45rem] font-medium leading-snug tracking-tight text-ink transition-colors group-hover:text-brand">
+              <a href={localizePath(`/neighborhoods/${page.slug}/`, locale)}>{content.h1}</a>
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-ink/60">{content.subtitle}</p>
+            <div class="mt-auto pt-5">
+              <a href={localizePath(`/neighborhoods/${page.slug}/`, locale)} class="group/link link-arrow text-sm">
+                {isEs ? 'Ver guía y precios' : 'View guide & prices'}
+                <span class="transition-transform duration-200 group-hover/link:translate-x-0.5" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <a href={localizePath('/properties/', locale)} class="chip">{copy.propertiesLink}</a>
+      <a href={localizePath('/guides/', locale)} class="chip">{copy.guideLink}</a>
+    </div>
+  </section>
+
+  <CtaBanner
+    locale={locale}
+    eyebrow={isEs ? '¿Buscas asesoría local?' : 'Need local guidance?'}
+    title={isEs ? 'Elige barrio con contexto local.' : 'Choose a neighborhood with local context.'}
+    text={
+      isEs
+        ? 'Te conectamos gratis con una agencia que conoce la zona y el tipo de propiedad que buscas.'
+        : 'We connect you free with an agency that knows the area and the type of property you want.'
+    }
+    primaryLabel={isEs ? 'Recibir orientación gratis' : 'Get matched free'}
+    primaryHref={localizePath('/get-matched/', locale)}
+    secondaryLabel={isEs ? 'Ver agencias destacadas →' : 'View featured agencies →'}
+    secondaryHref={localizePath('/listings/', locale)}
+  />
+</BaseLayout>

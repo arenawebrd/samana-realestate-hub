@@ -209,7 +209,7 @@ const breadcrumbs = [
   description={copy.metaDescription}
   canonical="/categories/"
   locale={locale}
-  ogImage="/images/home/hero.jpg"
+  ogImage="/images/home/hero.webp"
   ogImageAlt={copy.heroAlt}
   keywords={copy.keywords}
 >
@@ -228,12 +228,12 @@ const breadcrumbs = [
       name={copy.metaTitle}
       description={copy.metaDescription}
       url="/categories/"
-      primaryImage="/images/home/hero.jpg"
+      primaryImage="/images/home/hero.webp"
       about={isEs ? 'Categorías de servicios inmobiliarios en Samaná' : 'Real estate service categories in Samana, Dominican Republic'}
     />
   </Fragment>
 
-  <HeroImage image="/images/home/hero.jpg" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+  <HeroImage image="/images/home/hero.webp" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
     <Fragment slot="breadcrumbs">
       <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{isEs ? 'Inicio' : 'Home'}</a>
       <span aria-hidden="true">/</span>

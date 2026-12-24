@@ -236,7 +236,7 @@ const relatedGuideSlugs = getGuides(locale)
   description={pageDescription}
   canonical={`/locations/${loc.slug}/`}
   locale={locale}
-  ogImage={`/images/locations/${loc.slug}.jpg`}
+  ogImage={`/images/locations/${loc.slug}.webp`}
   ogImageAlt={`${loc.name}, Samaná, República Dominicana`}
   keywords={keywords}
 >
@@ -256,13 +256,13 @@ const relatedGuideSlugs = getGuides(locale)
       name={copy.metaTitle}
       description={pageDescription}
       url={`/locations/${loc.slug}/`}
-      primaryImage={`/images/locations/${loc.slug}.jpg`}
+      primaryImage={`/images/locations/${loc.slug}.webp`}
       about={`${isEs ? 'Bienes raíces en' : 'Real estate in'} ${loc.name}, Samana`}
     />
   </Fragment>
 
   <HeroImage
-    image={`/images/locations/${loc.slug}.jpg`}
+    image={`/images/locations/${loc.slug}.webp`}
     alt={`${isEs ? 'Bienes raíces en' : 'Real estate in'} ${loc.name}, Samaná`}
     height="md"
     overlay="dark"

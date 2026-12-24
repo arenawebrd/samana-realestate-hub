@@ -43,7 +43,9 @@ const metaDescription = truncate(description, 160);
 const canonicalUrl = absoluteUrl(localizePath(canonical, locale));
 const enUrl = absoluteUrl(alternatePaths?.en ?? localizePath(canonical, 'en'));
 const esUrl = absoluteUrl(alternatePaths?.es ?? localizePath(canonical, 'es'));
-const imageUrl = ogImage.startsWith('http') ? ogImage : absoluteUrl(ogImage);
+// Social crawlers handle JPEG more reliably than WebP for link previews.
+const ogImageFallback = ogImage.endsWith('.webp') ? ogImage.replace(/\.webp$/, '.jpg') : ogImage;
+const imageUrl = ogImageFallback.startsWith('http') ? ogImageFallback : absoluteUrl(ogImageFallback);
 
 const basePath = stripLocale(Astro.url.pathname);
 const isPartnerDetail = /^\/listings\/[^/]+\/?$/.test(basePath);

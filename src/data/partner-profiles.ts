@@ -31,6 +31,8 @@ export interface PartnerProfile {
     date: string;
     text: LocalizedText;
   }>;
+  fitFor?: { en: string[]; es: string[] };
+  confirmBeforeHiring?: { en: string[]; es: string[] };
 }
 
 /**
@@ -42,10 +44,10 @@ export const partnerProfiles: Record<string, PartnerProfile> = {
   'ff-real-estate': {
     slug: 'ff-real-estate',
     monogram: 'FF',
-    cover: '/images/partners/ff-hero.jpg',
-    heroImage: '/images/partners/ff-real-estate.jpg',
+    cover: '/images/partners/ff-hero.webp',
+    heroImage: '/images/partners/ff-real-estate.webp',
     logo: '/images/partners/ff-logo.png',
-    gallery: ['/images/partners/ff-office.jpg', '/images/partners/ff-team.jpg', '/images/partners/ff-hero.jpg'],
+    gallery: ['/images/partners/ff-office.webp', '/images/partners/ff-team.webp', '/images/partners/ff-hero.webp'],
     galleryCaptions: {
       en: ['FF Real Estate office — Las Terrenas', 'Our local team', 'Caribbean living in Samaná'],
       es: ['Oficina FF Real Estate — Las Terrenas', 'Nuestro equipo local', 'Vida caribeña en Samaná'],
@@ -128,6 +130,32 @@ export const partnerProfiles: Record<string, PartnerProfile> = {
         },
       },
     ],
+    fitFor: {
+      en: [
+        'Buyers looking for luxury villas, beachfront homes or modern apartments in Las Terrenas.',
+        'Sellers who want local marketing, pricing guidance and negotiation support.',
+        'Owners who need rental management, vacation-rental support or property care in Samaná.',
+      ],
+      es: [
+        'Compradores que buscan villas de lujo, casas frente al mar o apartamentos modernos en Las Terrenas.',
+        'Vendedores que quieren marketing local, orientación de precios y apoyo en la negociación.',
+        'Propietarios que necesitan administración de alquileres, apoyo en alquiler vacacional o cuidado de su propiedad en Samaná.',
+      ],
+    },
+    confirmBeforeHiring: {
+      en: [
+        'Ask for recent transactions in the area, building or community you are targeting.',
+        'Confirm the fee agreement, who they represent and what is included in writing.',
+        'Keep an independent attorney for title, survey and contract review.',
+        'Request references from past buyers or sellers with similar properties.',
+      ],
+      es: [
+        'Pide transacciones recientes en la zona, edificio o comunidad que te interesa.',
+        'Confirma por escrito el acuerdo de honorarios, a quién representan y qué está incluido.',
+        'Mantén un abogado independiente para revisar título, deslinde y contrato.',
+        'Solicita referencias de compradores o vendedores anteriores con propiedades similares.',
+      ],
+    },
     reviews: [
       {
         author: 'Tyler Millward',
@@ -164,7 +192,7 @@ export function getPartnerProfile(slug: string): PartnerProfile | undefined {
   return partnerProfiles[slug];
 }
 
-export function getPartnerCover(slug: string, fallback = '/images/locations/las-terrenas.jpg'): string {
+export function getPartnerCover(slug: string, fallback = '/images/locations/las-terrenas.webp'): string {
   return partnerProfiles[slug]?.cover ?? fallback;
 }
 

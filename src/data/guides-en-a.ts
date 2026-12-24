@@ -10,7 +10,7 @@ export const guidesEnA: Guide[] = [
     readingTime: '12 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/home/hero.jpg',
+    image: '/images/home/hero.webp',
     excerpt:
       'How to buy well in Samaná without overpaying or inheriting infrastructure problems: area strategy, true costs, legal checks and a realistic view of the market.',
     keyTakeaways: [
@@ -160,7 +160,7 @@ export const guidesEnA: Guide[] = [
     readingTime: '11 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/locations/las-galeras.jpg',
+    image: '/images/locations/las-galeras.webp',
     excerpt:
       'Seven locations, seven different bets. A practical framework built from tourism data, mobility, services, rental depth and honest infrastructure constraints.',
     keyTakeaways: [
@@ -297,7 +297,7 @@ export const guidesEnA: Guide[] = [
     readingTime: '10 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-attorney.jpg',
+    image: '/images/categories/real-estate-attorney.webp',
     excerpt:
       'Foreign ownership is straightforward in law and demanding in practice. Here is what the rules say, where buyers get caught and how to buy remotely without losing control.',
     keyTakeaways: [
@@ -424,7 +424,7 @@ export const guidesEnA: Guide[] = [
     readingTime: '10 min read',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-appraiser.jpg',
+    image: '/images/categories/real-estate-appraiser.webp',
     excerpt:
       'What the purchase really costs, what ownership costs every year, and how to stress-test a rental or renovation budget before committing.',
     keyTakeaways: [

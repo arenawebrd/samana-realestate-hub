@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLocations, getCategories } from '../../i18n/data';
 import { getPartnerListings, getPartnerListingsByLocation } from '../../data/partners';
+import { getNeighborhoods } from '../../data/neighborhoods';
 import { business } from '../../data/business';
 import HeroImage from '../shared/HeroImage.astro';
 import LocationCard from '../shared/LocationCard.astro';
@@ -27,6 +28,7 @@ const { locale = 'en' } = Astro.props;
 const isEs = locale === 'es';
 const locations = getLocations(locale);
 const categories = getCategories(locale);
+const neighborhoods = getNeighborhoods(locale);
 const partners = getPartnerListings();
 const locationsWithCounts = locations
   .map((loc) => ({ ...loc, count: getPartnerListingsByLocation(loc.slug).length }))
@@ -203,7 +205,7 @@ const breadcrumbs = [
   description={copy.metaDescription}
   canonical="/locations/"
   locale={locale}
-  ogImage="/images/home/hero.jpg"
+  ogImage="/images/home/hero.webp"
   ogImageAlt={copy.heroAlt}
   keywords={copy.keywords}
 >
@@ -222,12 +224,12 @@ const breadcrumbs = [
       name={copy.metaTitle}
       description={copy.metaDescription}
       url="/locations/"
-      primaryImage="/images/home/hero.jpg"
+      primaryImage="/images/home/hero.webp"
       about={locale === 'es' ? 'Zonas inmobiliarias en Samaná, República Dominicana' : 'Real estate locations in Samana, Dominican Republic'}
     />
   </Fragment>
 
-  <HeroImage image="/images/home/hero.jpg" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
+  <HeroImage image="/images/home/hero.webp" alt={copy.heroAlt} height="md" overlay="dark" eyebrow={copy.heroEyebrow}>
     <Fragment slot="breadcrumbs">
       <a href={localizePath('/', locale)} class="transition-colors hover:text-white">{locale === 'es' ? 'Inicio' : 'Home'}</a>
       <span aria-hidden="true">/</span>
@@ -340,6 +342,18 @@ const breadcrumbs = [
             </a>
           );
         })}
+      </div>
+    </div>
+
+    <div class="mt-14 border-t border-ink/10 pt-10">
+      <div class="eyebrow">{isEs ? 'Barrios de Las Terrenas' : 'Las Terrenas neighborhoods'}</div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        {neighborhoods.map(({ page, content }) => (
+          <a href={localizePath(`/neighborhoods/${page.slug}/`, locale)} class="chip">{content.h1}</a>
+        ))}
+        <a href={localizePath('/neighborhoods/', locale)} class="chip font-semibold text-brand">
+          {isEs ? 'Ver todas las guías de barrios →' : 'View all neighborhood guides →'}
+        </a>
       </div>
     </div>
 

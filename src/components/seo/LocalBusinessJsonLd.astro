@@ -19,7 +19,7 @@ interface Props {
 const { listing, location, category, image: customImage, logo: customLogo, locale = 'en', reviews = [] } = Astro.props;
 
 const url = absoluteUrl(localizePath(`/listings/${listing.slug}/`, locale));
-const image = absoluteUrl(customImage || `/images/categories/${listing.categorySlug}.jpg`);
+const image = absoluteUrl(customImage || `/images/categories/${listing.categorySlug}.webp`);
 const sameAs = [
   listing.website,
   listing.googleMapsUrl,

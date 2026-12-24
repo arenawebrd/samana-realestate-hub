@@ -29,7 +29,7 @@ const category = getCategoryBySlug(listing.categorySlug, locale);
 const location = getLocationBySlug(listing.locationSlug, locale);
 const t = ui[locale].listing;
 
-const cover = profile?.cover ?? `/images/locations/${listing.locationSlug}.jpg`;
+const cover = profile?.cover ?? `/images/locations/${listing.locationSlug}.webp`;
 const heroImage = profile?.heroImage ?? cover;
 const monogram =
   profile?.monogram ??
@@ -44,7 +44,7 @@ const shortName = listing.name.split(' - ')[0];
 const waText = isEs
   ? `Hola ${listing.name}, vi su perfil en Samana Real Estate Hub y quiero información.`
   : `Hello ${listing.name}, I found your profile on Samana Real Estate Hub and would like more information.`;
-const locationImage = `/images/locations/${listing.locationSlug}.jpg`;
+const locationImage = `/images/locations/${listing.locationSlug}.webp`;
 const heroTagline = profile
   ? pickLocalized(profile.heroTagline, locale)
   : isEs
@@ -65,6 +65,8 @@ const profileReviews = (profile?.reviews ?? []).map((review) => ({
   date: review.date,
   text: pickLocalized(review.text, locale),
 }));
+const fitFor = profile?.fitFor ? profile.fitFor[locale] : [];
+const confirmBeforeHiring = profile?.confirmBeforeHiring ? profile.confirmBeforeHiring[locale] : [];
 
 const copy = isEs
   ? {
@@ -489,22 +491,72 @@ const hasDetails =
 
         {profile?.gallery && profile.gallery.length > 0 && (
           <div class="grid gap-4 sm:grid-cols-3">
-            {profile.gallery.map((src, index) => (
-              <figure class="group relative overflow-hidden rounded-2xl">
-                <img
-                  src={src}
-                  alt={profile.galleryCaptions?.[locale]?.[index] ?? ''}
-                  width="1200"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  class="h-52 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] sm:h-56"
-                />
-                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-ink/85 to-transparent px-4 pb-3 pt-8 text-xs font-semibold text-white">
-                  {profile.galleryCaptions?.[locale]?.[index] ?? ''}
-                </figcaption>
-              </figure>
-            ))}
+            {profile.gallery.map((src, index) => {
+              const caption = profile.galleryCaptions?.[locale]?.[index] ?? '';
+              return (
+                <button
+                  type="button"
+                  class="gallery-item group relative block overflow-hidden rounded-2xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  data-gallery-src={src}
+                  data-gallery-caption={caption}
+                  aria-label={`${isEs ? 'Ampliar imagen' : 'Enlarge image'}: ${caption}`}
+                >
+                  <img
+                    src={src}
+                    alt={caption}
+                    width="1200"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-52 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] sm:h-56"
+                  />
+                  <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-ink/85 to-transparent px-4 pb-3 pt-8 text-xs font-semibold text-white">
+                    {caption}
+                  </span>
+                  <span
+                    class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    aria-hidden="true"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m21 21-4.35-4.35M11 8v6M8 11h6" />
+                    </svg>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Who it's for / what to confirm */}
+        {(fitFor.length > 0 || confirmBeforeHiring.length > 0) && (
+          <div class="grid gap-5 md:grid-cols-2">
+            {fitFor.length > 0 && (
+              <div class="rounded-2xl border border-ink/10 bg-white p-6">
+                <div class="eyebrow">{isEs ? 'Para quién encaja' : 'Who it suits'}</div>
+                <ul class="mt-4 space-y-3">
+                  {fitFor.map((item) => (
+                    <li class="flex items-start gap-3 text-[15px] leading-relaxed text-ink/75">
+                      <span class="mt-0.5 shrink-0 text-accent-dark" aria-hidden="true">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {confirmBeforeHiring.length > 0 && (
+              <div class="rounded-2xl border border-ink/10 bg-paper/60 p-6">
+                <div class="eyebrow">{isEs ? 'Qué confirmar antes de contratar' : 'What to confirm first'}</div>
+                <ul class="mt-4 space-y-3">
+                  {confirmBeforeHiring.map((item) => (
+                    <li class="flex items-start gap-3 text-[15px] leading-relaxed text-ink/75">
+                      <span class="mt-0.5 shrink-0 font-display text-xs font-medium text-accent-dark" aria-hidden="true">→</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
 
@@ -876,8 +928,65 @@ const hasDetails =
   </div>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
 
+  {profile?.gallery && profile.gallery.length > 0 && (
+    <dialog
+      id="gallery-lightbox"
+      class="m-auto w-[min(92vw,900px)] max-w-none rounded-2xl bg-brand-ink p-0 text-white shadow-2xl backdrop:bg-brand-ink/80"
+      aria-label={isEs ? 'Galería de fotos' : 'Photo gallery'}
+    >
+      <div class="relative">
+        <button
+          type="button"
+          data-lightbox-close
+          class="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg font-semibold text-ink shadow-sm transition-colors hover:bg-white"
+          aria-label={isEs ? 'Cerrar galería' : 'Close gallery'}
+        >
+          ×
+        </button>
+        <img id="gallery-lightbox-img" src="" alt="" class="max-h-[75vh] w-full object-contain" />
+        <p id="gallery-lightbox-caption" class="px-5 py-4 text-sm text-white/80"></p>
+      </div>
+    </dialog>
+  )}
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    function initGalleryLightbox() {
+      const dialog = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
+      if (!dialog) return;
+      const img = document.getElementById('gallery-lightbox-img') as HTMLImageElement | null;
+      const caption = document.getElementById('gallery-lightbox-caption');
+      const closeBtn = dialog.querySelector('[data-lightbox-close]');
+      if (!img || !caption) return;
+
+      document.querySelectorAll<HTMLButtonElement>('.gallery-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          img.src = item.dataset.gallerySrc || '';
+          const text = item.dataset.galleryCaption || '';
+          img.alt = text;
+          caption.textContent = text;
+          if (typeof dialog.showModal === 'function') dialog.showModal();
+          else dialog.setAttribute('open', '');
+        });
+      });
+
+      const close = () => {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      };
+
+      closeBtn?.addEventListener('click', close);
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) close();
+      });
+      dialog.addEventListener('close', () => {
+        img.src = '';
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGalleryLightbox);
+    else initGalleryLightbox();
+  </script>
   <script>
     function initListingMap() {
       const mapEl = document.getElementById('map');

@@ -10,7 +10,7 @@ export const guidesEsB: Guide[] = [
     readingTime: '11 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/property-management.jpg',
+    image: '/images/categories/property-management.webp',
     excerpt:
       'Qué esperar de un administrador local, cómo se ven realmente las cuentas y cómo proteger una inversión de alquiler en un mercado estacional y con presión de infraestructura.',
     keyTakeaways: [
@@ -137,7 +137,7 @@ export const guidesEsB: Guide[] = [
     readingTime: '9 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/categories/real-estate-agency.jpg',
+    image: '/images/categories/real-estate-agency.webp',
     excerpt:
       'Cómo preparar, fijar precio y vender una casa, apartamento, villa o terreno en Samaná, y qué esperar de abogados, tasaciones y plazos de cierre.',
     keyTakeaways: [
@@ -252,7 +252,7 @@ export const guidesEsB: Guide[] = [
     readingTime: '11 min de lectura',
     published: '2026-11-08',
     updated: '2026-12-16',
-    image: '/images/locations/las-terrenas.jpg',
+    image: '/images/locations/las-terrenas.webp',
     excerpt:
       'Guía equilibrada para quien considera mudarse a Las Terrenas: el atractivo de playa y comunidad, más las realidades de agua, energía, salud y costos que comentan los residentes.',
     keyTakeaways: [

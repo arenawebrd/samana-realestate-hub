@@ -1,0 +1,16 @@
+---
+import RentalPage from '../../../../components/pages/RentalPage.astro';
+import { rentalPages } from '../../../../data/rental-pages';
+import { localizeRentalSlug } from '../../../../i18n/config';
+
+export async function getStaticPaths() {
+  return rentalPages.map((page) => ({
+    params: { slug: localizeRentalSlug(page.slug, 'es') },
+  }));
+}
+
+const { slug } = Astro.params;
+const page = rentalPages.find((item) => localizeRentalSlug(item.slug, 'es') === slug);
+---
+
+<RentalPage locale="es" slug={page?.slug ?? ''} />
