@@ -16,43 +16,77 @@ const uid = `partner-lead-${locale}`;
 
 const copy = isEs
   ? {
-      title: 'Solicita tu landing de socio destacado',
-      text: 'Cuéntanos de tu negocio y te responderemos con los siguientes pasos y una propuesta privada. Sin compromiso.',
+      eyebrow: 'Formulario de alta · Solo socios de pago',
+      title: 'Solicita el alta de tu negocio',
+      text: 'Completa los datos de tu negocio para que podamos revisarlo y preparar tu propuesta. No hay listados gratuitos: solo publicamos socios destacados de pago.',
+      paidNotice: 'Directorio solo de pago: no publicamos fichas gratuitas. Todas las fichas visibles son socios destacados e identificados como tales.',
+      sectionBusiness: 'Datos del negocio',
+      sectionPresence: 'Presencia y servicios',
+      sectionAbout: 'Sobre el negocio',
       businessName: 'Nombre del negocio',
       contactName: 'Persona de contacto',
       email: 'Correo de trabajo',
       phone: 'Teléfono / WhatsApp de trabajo',
+      website: 'Sitio web',
       coverage: 'Zona principal que cubres',
-      coverageAny: 'Toda la península de Samaná',
+      coverageAny: 'Selecciona la zona principal',
       service: 'Servicio principal',
-      serviceOther: 'Otro servicio inmobiliario',
-      message: 'Cuéntanos sobre tu negocio',
-      messagePlaceholder: 'Servicios, zonas, equipo, idiomas, años de experiencia…',
-      consent: 'Acepto ser contactado sobre esta solicitud. Ver política de privacidad.',
-      submit: 'Solicitar información',
-      privacy: 'Solo usamos tus datos para responder a tu solicitud de socio.',
+      serviceOther: 'Selecciona el servicio principal',
+      address: 'Dirección del negocio',
+      addressPlaceholder: 'Calle, ciudad, referencia',
+      googleBusiness: 'Perfil de Google Business o enlace de Google Maps',
+      googleBusinessPlaceholder: 'https://g.page/...',
+      languages: 'Idiomas que habla el equipo',
+      languageOptions: ['Inglés', 'Español', 'Francés', 'Alemán', 'Italiano'],
+      languageOther: 'Otro idioma (escríbelo)',
+      services: 'Servicios principales',
+      servicesPlaceholder: 'Venta, alquiler, administración de propiedades, alquiler vacacional…',
+      message: 'Describe tu negocio',
+      messagePlaceholder: 'Años de experiencia, equipo, enfoque, zonas que cubres…',
+      mediaLinks: 'Enlace a tu logo y fotos reales',
+      mediaLinksPlaceholder: 'Google Drive, Dropbox o enlace a tu web',
+      consent: 'Acepto ser contactado sobre esta solicitud de alta como socio destacado. Ver política de privacidad.',
+      submit: 'Enviar solicitud de alta',
+      privacy: 'Solo usamos tus datos para responder a tu solicitud de socio destacado.',
       successTitle: 'Solicitud preparada.',
-      successText: 'Si tu correo no se abrió, escríbenos directamente a',
+      successText: 'Si tu correo no se abrió, envíanos los datos directamente a',
       emailFallback: 'Enviar por correo',
     }
   : {
-      title: 'Request your featured partner landing',
-      text: 'Tell us about your business and we will reply with next steps and a private proposal. No obligation.',
+      eyebrow: 'Listing form · Paid partners only',
+      title: 'Submit your business listing request',
+      text: 'Share your business details so we can review it and prepare your proposal. There are no free listings: we only publish paid featured partners.',
+      paidNotice: 'Paid directory only: we do not publish free profiles. Every visible profile is a featured partner and labelled as paid placement.',
+      sectionBusiness: 'Business details',
+      sectionPresence: 'Presence & services',
+      sectionAbout: 'About the business',
       businessName: 'Business name',
       contactName: 'Contact person',
       email: 'Work email',
       phone: 'Work phone / WhatsApp',
+      website: 'Website',
       coverage: 'Main area you cover',
-      coverageAny: 'Whole Samaná peninsula',
+      coverageAny: 'Select the main area',
       service: 'Main service',
-      serviceOther: 'Other real estate service',
+      serviceOther: 'Select the main service',
+      address: 'Business address',
+      addressPlaceholder: 'Street, town, reference',
+      googleBusiness: 'Google Business profile or Google Maps link',
+      googleBusinessPlaceholder: 'https://g.page/...',
+      languages: 'Languages the team speaks',
+      languageOptions: ['English', 'Spanish', 'French', 'German', 'Italian'],
+      languageOther: 'Other language (write it here)',
+      services: 'Main services',
+      servicesPlaceholder: 'Sales, rentals, property management, vacation rentals…',
       message: 'Tell us about your business',
-      messagePlaceholder: 'Services, areas, team, languages, years of experience…',
-      consent: 'I agree to be contacted about this request. See the privacy policy.',
-      submit: 'Request details',
-      privacy: 'We only use your details to reply to your partner request.',
+      messagePlaceholder: 'Years of experience, team, approach, areas you cover…',
+      mediaLinks: 'Link to your logo and real photos',
+      mediaLinksPlaceholder: 'Google Drive, Dropbox or a link to your website',
+      consent: 'I agree to be contacted about this featured partner listing request. See the privacy policy.',
+      submit: 'Submit listing request',
+      privacy: 'We only use your details to reply to your featured partner request.',
       successTitle: 'Request ready.',
-      successText: 'If your email app did not open, email us directly at',
+      successText: 'If your email app did not open, send your details directly to',
       emailFallback: 'Send by email instead',
     };
 ---
@@ -69,61 +103,117 @@ const copy = isEs
     data-locale={locale}
   >
     <div data-partner-fields>
-      <h2 class="font-display text-[1.8rem] font-medium leading-tight tracking-tightest text-ink">{copy.title}</h2>
+      <div class="eyebrow">{copy.eyebrow}</div>
+      <h2 class="mt-3 font-display text-[1.8rem] font-medium leading-tight tracking-tightest text-ink">{copy.title}</h2>
       <p class="mt-2 text-sm leading-relaxed text-ink/60">{copy.text}</p>
 
-      <div class="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for={`${uid}-business`} class="field-label">{copy.businessName}</label>
-          <input id={`${uid}-business`} name="business_name" type="text" class="field mt-1.5" autocomplete="organization" required />
+      <p class="mt-4 rounded-xl border border-accent/25 bg-accent-soft px-4 py-3 text-xs font-medium leading-relaxed text-ink/70">
+        {copy.paidNotice}
+      </p>
+
+      <div class="mt-7 border-t border-ink/10 pt-6">
+        <div class="field-label">{copy.sectionBusiness}</div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for={`${uid}-business`} class="field-label">{copy.businessName} *</label>
+            <input id={`${uid}-business`} name="business_name" type="text" class="field mt-1.5" autocomplete="organization" required />
+          </div>
+          <div>
+            <label for={`${uid}-contact`} class="field-label">{copy.contactName} *</label>
+            <input id={`${uid}-contact`} name="name" type="text" class="field mt-1.5" autocomplete="name" required />
+          </div>
+          <div>
+            <label for={`${uid}-email`} class="field-label">{copy.email} *</label>
+            <input id={`${uid}-email`} name="email" type="email" class="field mt-1.5" autocomplete="email" required />
+          </div>
+          <div>
+            <label for={`${uid}-phone`} class="field-label">{copy.phone} *</label>
+            <input id={`${uid}-phone`} name="phone" type="tel" class="field mt-1.5" autocomplete="tel" required />
+          </div>
+          <div>
+            <label for={`${uid}-location`} class="field-label">{copy.coverage} *</label>
+            <select id={`${uid}-location`} name="location" class="field mt-1.5" required>
+              <option value="">{copy.coverageAny}</option>
+              {locations.map((loc) => <option value={loc.slug}>{loc.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for={`${uid}-category`} class="field-label">{copy.service} *</label>
+            <select id={`${uid}-category`} name="category" class="field mt-1.5" required>
+              <option value="">{copy.serviceOther}</option>
+              {categories.map((cat) => <option value={cat.slug}>{cat.name}</option>)}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for={`${uid}-address`} class="field-label">{copy.address}</label>
+            <input id={`${uid}-address`} name="address" type="text" class="field mt-1.5" autocomplete="street-address" placeholder={copy.addressPlaceholder} />
+          </div>
         </div>
-        <div>
-          <label for={`${uid}-contact`} class="field-label">{copy.contactName}</label>
-          <input id={`${uid}-contact`} name="name" type="text" class="field mt-1.5" autocomplete="name" required />
+      </div>
+
+      <div class="mt-7 border-t border-ink/10 pt-6">
+        <div class="field-label">{copy.sectionPresence}</div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for={`${uid}-website`} class="field-label">{copy.website}</label>
+            <input id={`${uid}-website`} name="website_url" type="url" class="field mt-1.5" placeholder="https://" autocomplete="url" />
+          </div>
+          <div>
+            <label for={`${uid}-google`} class="field-label">{copy.googleBusiness}</label>
+            <input id={`${uid}-google`} name="google_business" type="text" class="field mt-1.5" placeholder={copy.googleBusinessPlaceholder} />
+          </div>
+          <div class="sm:col-span-2">
+            <fieldset>
+              <legend class="field-label">{copy.languages}</legend>
+              <div class="mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
+                {copy.languageOptions.map((language) => (
+                  <label class="flex items-center gap-2 text-sm text-ink/75">
+                    <input type="checkbox" name="languages" value={language} class="h-4 w-4 rounded border-ink/30 accent-[#0E4B52]" />
+                    <span>{language}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label for={`${uid}-language-other`} class="sr-only">{copy.languageOther}</label>
+            <input id={`${uid}-language-other`} name="language_other" type="text" class="field mt-2.5" placeholder={copy.languageOther} />
+          </div>
+          <div class="sm:col-span-2">
+            <label for={`${uid}-services`} class="field-label">{copy.services}</label>
+            <input id={`${uid}-services`} name="services_list" type="text" class="field mt-1.5" placeholder={copy.servicesPlaceholder} />
+          </div>
         </div>
-        <div>
-          <label for={`${uid}-email`} class="field-label">{copy.email}</label>
-          <input id={`${uid}-email`} name="email" type="email" class="field mt-1.5" autocomplete="email" required />
-        </div>
-        <div>
-          <label for={`${uid}-phone`} class="field-label">{copy.phone}</label>
-          <input id={`${uid}-phone`} name="phone" type="tel" class="field mt-1.5" autocomplete="tel" />
-        </div>
-        <div>
-          <label for={`${uid}-location`} class="field-label">{copy.coverage}</label>
-          <select id={`${uid}-location`} name="location" class="field mt-1.5">
-            <option value="">{copy.coverageAny}</option>
-            {locations.map((loc) => <option value={loc.slug}>{loc.name}</option>)}
-          </select>
-        </div>
-        <div>
-          <label for={`${uid}-category`} class="field-label">{copy.service}</label>
-          <select id={`${uid}-category`} name="category" class="field mt-1.5">
-            <option value="">{copy.serviceOther}</option>
-            {categories.map((cat) => <option value={cat.slug}>{cat.name}</option>)}
-          </select>
-        </div>
-        <div class="sm:col-span-2">
-          <label for={`${uid}-message`} class="field-label">{copy.message}</label>
-          <textarea id={`${uid}-message`} name="message" rows="4" class="field mt-1.5 resize-y" placeholder={copy.messagePlaceholder}></textarea>
-        </div>
-        <label class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/55 sm:col-span-2">
-          <input type="checkbox" name="consent" required class="mt-0.5 h-4 w-4 rounded border-ink/30 accent-[#0E4B52]" />
-          <span>
-            {copy.consent}{' '}
-            <a href={localizePath('/privacy/', locale)} class="font-medium text-brand underline underline-offset-2">{isEs ? 'Política de privacidad' : 'Privacy policy'}</a>
-          </span>
-        </label>
-        <div class="hidden" aria-hidden="true">
-          <label for={`${uid}-website`}>Website</label>
-          <input id={`${uid}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="mt-7 border-t border-ink/10 pt-6">
+        <div class="field-label">{copy.sectionAbout}</div>
+        <div class="mt-4 grid gap-4">
+          <div>
+            <label for={`${uid}-message`} class="field-label">{copy.message}</label>
+            <textarea id={`${uid}-message`} name="message" rows="4" class="field mt-1.5 resize-y" placeholder={copy.messagePlaceholder}></textarea>
+          </div>
+          <div>
+            <label for={`${uid}-media`} class="field-label">{copy.mediaLinks}</label>
+            <input id={`${uid}-media`} name="media_links" type="text" class="field mt-1.5" placeholder={copy.mediaLinksPlaceholder} />
+          </div>
+          <label class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/55">
+            <input type="checkbox" name="consent" required class="mt-0.5 h-4 w-4 rounded border-ink/30 accent-[#0E4B52]" />
+            <span>
+              {copy.consent}{' '}
+              <a href={localizePath('/privacy/', locale)} class="font-medium text-brand underline underline-offset-2">{isEs ? 'Política de privacidad' : 'Privacy policy'}</a>
+            </span>
+          </label>
+          <div class="hidden" aria-hidden="true">
+            <label for={`${uid}-website-trap`}>Website</label>
+            <input id={`${uid}-website-trap`} name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
         </div>
       </div>
 
       <input type="hidden" name="language" value={locale} />
       <input type="hidden" name="intent" value="partner" />
+      <input type="hidden" name="listing_type" value="featured_paid" />
 
-      <div class="mt-5 flex flex-wrap items-center gap-4">
+      <div class="mt-6 flex flex-wrap items-center gap-4">
         <button type="submit" class="btn-accent min-h-[46px]">
           {copy.submit} <span aria-hidden="true">→</span>
         </button>
@@ -181,18 +271,41 @@ const copy = isEs
         source: 'partner-acquisition',
         routing: 'partner_acquisition',
         intent: 'partner',
+        listing_type: 'featured_paid',
       };
       data.forEach((value, key) => {
         if (key === 'website') return;
-        payload[key] = typeof value === 'string' ? value.trim() : String(value);
+        const text = typeof value === 'string' ? value.trim() : String(value);
+        if (!text) return;
+        if (key === 'languages' && payload.languages) {
+          payload.languages = `${payload.languages}, ${text}`;
+        } else {
+          payload[key] = text;
+        }
       });
 
       const labels: Record<string, string> = {
-        business_name: 'Business name', name: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
-        location: 'Coverage area', category: 'Main service', message: 'Message', intent: 'Intent', language: 'Language',
+        business_name: 'Business name',
+        name: 'Contact name',
+        email: 'Email',
+        phone: 'Phone / WhatsApp',
+        website_url: 'Website',
+        location: 'Main area',
+        category: 'Main service',
+        address: 'Address',
+        google_business: 'Google Business / Maps',
+        languages: 'Languages',
+        language_other: 'Other language',
+        services_list: 'Main services',
+        message: 'About the business',
+        media_links: 'Logo / photos link',
+        listing_type: 'Listing type',
+        consent: 'Consent',
+        intent: 'Intent',
+        language: 'Language',
       };
       const email = form.dataset.email || 'hello@samanarealestatehub.com';
-      const subject = `Partner request: ${payload.business_name || 'New business'} — ${payload.locale.toUpperCase()}`;
+      const subject = `Listing request: ${payload.business_name || 'New business'} — ${payload.locale.toUpperCase()}`;
       const lines = Object.entries(payload)
         .filter(([, value]) => value !== '' && value !== undefined)
         .map(([key, value]) => `${labels[key] || key}: ${value}`);
@@ -209,7 +322,7 @@ const copy = isEs
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify(payload),
           });
-          if (!response.ok) throw new Error(`Lead endpoint responded ${response.status}`);
+          if (!response.ok) throw new Error(`Partner lead endpoint responded ${response.status}`);
           pushEvent({ event: 'lead_submit', ...payload });
           showSuccess(mailtoHref);
           if (submitBtn) submitBtn.disabled = false;
