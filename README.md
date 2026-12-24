@@ -2,7 +2,7 @@
 
 Independent local SEO guide, lead-generation site and featured-partner directory for **Samaná province, Dominican Republic**. It is built around location and service authority (localidades + categorías de Google + mapas), practical guides, and a bilingual English / Spanish funnel that captures property enquiries for local agencies.
 
-**213 static pages (English + Spanish):** 70 location × category money pages per language, 7 location guides per language, 10 category guides per language, 7 long-form articles per language, home/guides/lead/hub pages, 1 featured partner profile (FF Real Estate) per language, legal pages and a 404. Non-paying business profiles are hidden from the public build.
+**261 static pages (English + Spanish):** 70 location × category money pages per language, 7 location guides per language, 10 category guides per language, 12 long-form articles per language, 6 property-type buyer guides per language plus hub, 8 Las Terrenas neighbourhood guides per language plus hub, 2 rental guides per language plus hub, home/guides/lead/hub pages, 1 featured partner profile (FF Real Estate) per language, legal pages and a 404. Non-paying business profiles are hidden from the public build.
 
 ## Stack
 
@@ -83,16 +83,19 @@ npm run preview          # preview the production build locally
 
 ## Site structure
 
-All routes exist in English at the root and in Spanish under `/es/` with **native paths and translated slugs** for SEO: e.g. `/es/ubicaciones/`, `/es/ubicaciones/las-terrenas/agencia-inmobiliaria/`, `/es/categorias/agencia-inmobiliaria/`, `/es/guias/guia-comprar-propiedad-en-samana/`, `/es/agencias/`, `/es/contacto/`, `/es/sobre-nosotros/`, `/es/privacidad/`, `/es/terminos/` and `/es/mapa-del-sitio/`. Slug mappings live in `src/i18n/config.ts`; `hreflang` (`en`, `es`, `x-default`) and canonical URLs are generated automatically.
+All routes exist in English at the root and in Spanish under `/es/` with **native paths and translated slugs** for SEO: e.g. `/es/ubicaciones/`, `/es/ubicaciones/las-terrenas/agencia-inmobiliaria/`, `/es/propiedades/villas-en-venta-las-terrenas/`, `/es/barrios/playa-coson/`, `/es/alquileres/alquileres-largo-plazo-las-terrenas/`, `/es/categorias/agencia-inmobiliaria/`, `/es/guias/guia-comprar-propiedad-en-samana/`, `/es/agencias/`, `/es/contacto/`, `/es/sobre-nosotros/`, `/es/privacidad/`, `/es/terminos/` and `/es/mapa-del-sitio/`. Slug mappings live in `src/i18n/config.ts`; `hreflang` (`en`, `es`, `x-default`) and canonical URLs are generated automatically.
 
 | Route | Description |
 |---|---|
 | `/` | Lead-generation home: conversion hero with intent picker that preselects the lead form, stats, area cards, interactive peninsula map, categories, featured partners, lead form, guides and FAQs. |
 | `/locations/` and `/locations/[location]/` | Area hub and 7 location guides with map, GeoJSON boundaries, partner map pins, price guidance, buyer tips and FAQs. |
 | `/locations/[location]/[category]/` | 70 money pages per language targeting `[category] in [location]` searches, with compact lead form, partner listings and local content. |
+| `/properties/` and `/properties/[slug]/` | Buyer hub (`/es/propiedades/`) and 6 property-type guides per language: villas, apartments/condos, houses, beachfront, land and commercial property. Each includes indicative 2026 price bands, buying checklist, FAQs, featured agency, lead form, related guides and internal links. |
+| `/neighborhoods/` and `/neighborhoods/[slug]/` | Neighbourhood hub (`/es/barrios/`) and 8 area guides per language for Las Terrenas and the airport corridor: Playa Bonita, Punta Popy, Cosón, Las Ballenas, El Portillo, La Ceiba, Los Puentes and El Catey. |
+| `/rentals/` and `/rentals/[slug]/` | Rental hub (`/es/alquileres/`) and 2 guides per language: long-term rentals in Las Terrenas and rental management, with indicative monthly rents/fees and intent-specific lead forms (`rent` / `manage`). |
 | `/categories/` and `/categories/[category]/` | Service hub and 10 category guides mapped to Google Business Profile categories. |
-| `/listings/` and `/listings/[listing]/` | Featured partner directory and profiles — **only active paying partners** are generated and linked. Includes direct contact CTAs and partner enquiry form. |
-| `/guides/` and `/guides/[slug]/` | Content hub and 7 long-form articles per language (buying, areas, foreign ownership, costs, management, selling, living) with Article + FAQ JSON-LD and lead forms. |
+| `/listings/` and `/listings/[listing]/` | Featured partner directory and profiles — **only active paying partners** are generated and linked. Includes direct contact CTAs, partner enquiry form, real Google reviews, gallery lightbox and “who it suits / what to confirm” blocks. |
+| `/guides/` and `/guides/[slug]/` | Content hub and 12 long-form articles per language (buying, areas, foreign ownership, costs, management, selling, living, safety, cost of living, moving & retiring, Samaná vs Punta Cana, Confotur & property taxes) with Article + FAQ JSON-LD and lead forms. |
 | `/get-matched/` | Dedicated lead-capture landing page and full enquiry form. |
 | `/about/`, `/privacy/`, `/terms/`, `/sitemap/` | Trust, methodology, legal and HTML sitemap pages, also localized in Spanish. |
 | `/404.html` | Branded 404 page with `noindex`. |
@@ -115,7 +118,7 @@ Every form (`LeadForm.astro`) is CRM-ready and submits a JSON payload containing
 
 `src/data/partners.ts` contains `partnerSlugs`. Only those slugs are rendered in the public directory, location/category partner blocks, map pins, related partners and static build. To add or remove a paying partner, edit that list and rebuild; no other page changes are needed. The CSV/dataset currently contains only FF Real Estate (`ff-real-estate`), enabled in `partnerSlugs`. To feature another partner, add its row to the CSV, regenerate listings, add the slug to `partnerSlugs` and a curated entry in `partner-profiles.ts`.
 
-Each partner page is a dedicated conversion landing page: immersive hero with the partner's real cover photo and logo, Google rating and review proof, quick facts bar, curated story, real gallery, specialties, services, 3-step process, direct Call / official WhatsApp (prefilled message citing Samana Real Estate Hub) / Website CTAs, private enquiry form, opening hours, map and address, FAQ, transparency disclosure and a mobile sticky contact bar. FF Real Estate assets (logo, office and team photos) live in `public/images/partners/`; curated copy in `partner-profiles.ts`. Clicks on tel:/wa.me links and lead submissions push privacy-friendly events to `window.dataLayer` for the future CRM/analytics endpoint.
+Each partner page is a dedicated conversion landing page: immersive hero with the partner's real office photo and logo (the landscape `cover` is used for cards and `og:image`), Google rating and review proof, quick facts bar, curated story, real gallery with lightbox, “who it suits / what to confirm first” blocks, specialties, services, 3-step process, 3 public Google reviews with `Review` schema, direct Call / official WhatsApp (prefilled message citing Samana Real Estate Hub) / Website CTAs, private enquiry form, opening hours, map and address, FAQ, transparency disclosure and a mobile sticky contact bar. The agency card on `/listings/` uses a 3:2 landscape crop so the image is shown in full. FF Real Estate assets (logo, office and team photos) live in `public/images/partners/`; curated copy in `partner-profiles.ts`. Clicks on tel:/wa.me links and lead submissions push privacy-friendly events to `window.dataLayer` for the future CRM/analytics endpoint.
 
 ## Data and content
 
@@ -125,11 +128,14 @@ Each partner page is a dedicated conversion landing page: immersive hero with th
 | `src/data/locations.ts` + `locations-es.ts` | The 7 locations (EN base data + Spanish localization) with intros, neighbourhoods, property types, price guidance, buyer tips, FAQs and coordinates. |
 | `src/data/categories.ts` + `categories-es.ts` | The 10 service categories (EN + ES) with descriptions, typical services, checklists and FAQs. |
 | `src/data/money-page-content.ts` + `src/i18n/data.ts` | Unique English content per location × category combination and generated Spanish equivalents. |
-| `src/data/guides.ts` + `guides-en-a/b.ts` / `guides-es-a/b.ts` | Bilingual long-form research articles (7 per language): key takeaways, data tables, callouts, multiple perspectives, FAQs, internal linking and cited sources. |
+| `src/data/property-types.ts` | Localized buyer-guide data for 6 property types (villas, apartments, houses, beachfront, land, commercial) with price bands, checklists, FAQs and related slugs. |
+| `src/data/neighborhoods.ts` | Localized data for 8 Las Terrenas/Samaná neighbourhood guides and the neighbourhoods hub. |
+| `src/data/rental-pages.ts` | Localized data for long-term rental and rental-management guides, plus the rentals hub. |
+| `src/data/guides.ts` + `guides-en-a/b/c.ts` / `guides-es-a/b/c.ts` | Bilingual long-form research articles (12 per language): key takeaways, data tables, callouts, multiple perspectives, FAQs, internal linking and cited sources. |
 | `src/data/sources.ts` | Research library (DGII, MITUR, Port Authority, Tribunal Constitucional, environment and market analyses) rendered as source lists on guides and location pages. |
 | `src/data/location-insights.ts` | Per-location research panels: how to get there, market pulse, risks to verify and sources — rendered on every location page. |
 | `src/data/partners.ts` | Active paying partner slugs and public partner helpers (filters all listings across the site). The demo dataset now contains 3 partner examples. |
-| `src/data/partner-profiles.ts` | Bilingual curated landing-page content for each partner: cover image, positioning, about, specialties, services, highlights and FAQs. |
+| `src/data/partner-profiles.ts` | Bilingual curated landing-page content for each partner: cover image, hero image, gallery, positioning, about, specialties, services, reviews, fitFor/confirm checks, highlights and FAQs. |
 | `src/data/listings.ts` | **Auto-generated** business dataset (FF Real Estate only — the sole featured partner). Do not edit by hand; regenerate from `listings-listings.csv`. |
 | `listings-listings.csv` | Source data for business profiles. |
 | `src/i18n/` | Locale config, bilingual UI dictionary and localized data helpers; `googleCategoriesBySlug` maps silos to Google Business Profile categories. |
@@ -144,7 +150,7 @@ npm run listings
 
 ## SEO and local SEO
 
-- Unique title, meta description and canonical URL on every page, with `hreflang` (`en`, `x-default`).
+- Unique title, meta description and canonical URL on every page, with `hreflang` (`en`, `es`, `x-default`).
 - Geo meta tags, Open Graph and Twitter cards on every page.
 - JSON-LD: `WebSite`, `Organization`, `WebPage`/`AboutPage`/`CollectionPage`, `BreadcrumbList`, `FAQPage`, `ItemList`, `Place` and `LocalBusiness` subtypes.
 - Location pages with neighbourhoods, property types, indicative price bands, buyer checklists and local FAQs.
@@ -169,7 +175,9 @@ Existing assets:
 - `public/favicon.svg`, `public/favicon.ico`
 - `public/apple-touch-icon.png`
 - `public/og/default.jpg` (1200×630)
-- `public/images/home/`, `public/images/locations/`, `public/images/categories/`
+- `public/images/home/`, `public/images/locations/`, `public/images/categories/`, `public/images/partners/`
+
+Content images are served as **WebP** (resized to a max width of 1600px, or 1200px for partners) while the original **JPG** files remain alongside as fallbacks. `BaseLayout.astro` automatically swaps `.webp` → `.jpg` for `og:image` / `twitter:image` so social previews stay reliable. If you add a new image, create both a `.webp` and its `.jpg` sibling.
 
 ## Verification
 
@@ -194,7 +202,7 @@ The site is fully static. Publish the `dist/` directory to Vercel, Netlify, Clou
 
 Recommended production settings:
 
-1. Set `SITE_URL` to the primary domain (for example `https://samanarealestatehub.com`).
+1. Set `SITE_URL` to the primary domain (for example `https://samanarealestateguide.com`; the default in `astro.config.mjs` is still `https://samanarealestatehub.com` pending final domain confirmation).
 2. Use Node.js **22.23.4 or newer** in the build environment.
 3. Build command: `npm run build`.
 4. Output directory: `dist`.
