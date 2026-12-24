@@ -229,9 +229,9 @@ const breadcrumbs = [
         linkHref={localizePath('/listings/', locale)}
         linkLabel={copy.partnersCta}
       />
-      <div class="mx-auto mt-10 max-w-xl">
-        {partners.slice(0, 1).map((listing) => (
-          <PartnerShowcaseCard listing={listing} locale={locale} />
+      <div class="mx-auto mt-10 grid max-w-5xl gap-6">
+        {partners.map((listing) => (
+          <PartnerShowcaseCard listing={listing} locale={locale} layout="horizontal" />
         ))}
       </div>
     </section>

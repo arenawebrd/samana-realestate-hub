@@ -1,6 +1,6 @@
 ---
 import { getPartnerListings } from '../../data/partners';
-import ListingCard from '../shared/ListingCard.astro';
+import PartnerShowcaseCard from '../shared/PartnerShowcaseCard.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import { localizePath, type Locale } from '../../i18n/config';
 
@@ -41,8 +41,8 @@ const copy =
       linkLabel={copy.link}
     />
 
-    <div class="mt-10 grid gap-5 sm:grid-cols-2">
-      {partners.map((listing) => <ListingCard listing={listing} locale={locale} />)}
+    <div class="mx-auto mt-10 grid max-w-5xl gap-6">
+      {partners.map((listing) => <PartnerShowcaseCard listing={listing} locale={locale} layout="horizontal" />)}
     </div>
     <p class="mt-6 max-w-3xl text-xs leading-relaxed text-ink/45">{copy.note}</p>
   </div>
