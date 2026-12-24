@@ -10,10 +10,13 @@ import WhatsAppButton from './WhatsAppButton.astro';
 interface Props {
   listing: Listing;
   locale?: Locale;
+  /** Vertical grid card (default) or horizontal row card for directory listings. */
+  layout?: 'vertical' | 'horizontal';
 }
 
-const { listing, locale = 'en' } = Astro.props;
+const { listing, locale = 'en', layout = 'vertical' } = Astro.props;
 const isEs = locale === 'es';
+const isHorizontal = layout === 'horizontal';
 const t = ui[locale].listing;
 const location = getLocationBySlug(listing.locationSlug, locale);
 const category = getCategoryBySlug(listing.categorySlug, locale);
@@ -38,8 +41,20 @@ const languagesLabel = listing.languages
   .join(' · ');
 ---
 
-<article class="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card">
-  <a href={profileUrl} class="relative block overflow-hidden" aria-label={`${listing.name} — ${category?.name ?? ''}`}>
+<article
+  class:list={[
+    'group flex h-full min-w-0 overflow-hidden rounded-2xl border border-ink/10 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-card',
+    isHorizontal ? 'flex-col md:flex-row md:items-stretch' : 'flex-col',
+  ]}
+>
+  <a
+    href={profileUrl}
+    class:list={[
+      'relative block overflow-hidden',
+      isHorizontal && 'md:w-[46%] md:shrink-0 md:self-center',
+    ]}
+    aria-label={`${listing.name} — ${category?.name ?? ''}`}
+  >
     <img
       src={cover}
       alt={`${listing.name} — ${category?.name ?? 'real estate'} in ${location?.name ?? 'Samaná'}`}
@@ -63,7 +78,7 @@ const languagesLabel = listing.languages
     </span>
   </a>
 
-  <div class="flex flex-1 flex-col p-6">
+  <div class:list={['flex flex-1 flex-col p-6', isHorizontal && 'md:justify-center md:p-7 lg:p-8']}>
     <div class="flex items-start justify-between gap-3">
       <span class="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.17em] text-accent-dark">
         {category?.name}
@@ -84,7 +99,7 @@ const languagesLabel = listing.languages
     </h3>
     <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink/60">{tagline}</p>
 
-    {specialties.length > 0 && (
+    {!isHorizontal && specialties.length > 0 && (
       <ul class="mt-3.5 space-y-1.5">
         {specialties.map((item) => (
           <li class="flex items-start gap-2 text-[13px] text-ink/60">

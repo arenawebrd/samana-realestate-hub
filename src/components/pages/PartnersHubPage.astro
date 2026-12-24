@@ -195,9 +195,9 @@ const breadcrumbs = [
 
   <section id="partners" class="container-x section-y">
     <SectionHeading eyebrow={copy.showcaseEyebrow} title={copy.showcaseTitle} description={copy.showcaseText} />
-    <div class:list={["mt-10 grid gap-5", partners.length === 1 ? "mx-auto max-w-xl" : "sm:grid-cols-2 lg:grid-cols-3"]}>
+    <div class="mx-auto mt-10 grid max-w-5xl gap-6">
       {partners.map((listing) => (
-        <PartnerShowcaseCard listing={listing} locale={locale} />
+        <PartnerShowcaseCard listing={listing} locale={locale} layout="horizontal" />
       ))}
     </div>
   </section>
