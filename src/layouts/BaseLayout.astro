@@ -1,6 +1,7 @@
 ---
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
+import BackToTop from '../components/shared/BackToTop.astro';
 import WebSiteJsonLd from '../components/seo/WebSiteJsonLd.astro';
 import OrganizationJsonLd from '../components/seo/OrganizationJsonLd.astro';
 import { business } from '../data/business';
@@ -134,6 +135,7 @@ const hasHero =
       <slot />
     </main>
     <Footer locale={locale} />
+    <BackToTop locale={locale} />
     <script>
       // Privacy-friendly conversion tracking: fills window.dataLayer for a future
       // CRM/analytics endpoint without loading any external tracker.
